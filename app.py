@@ -105,6 +105,9 @@ def extract_game(name, url):
 
     text = " ".join(parser.text)
     text = re.sub(r"\s+", " ", text)
+    
+st.subheader("Diagnostyka pobranej strony")
+st.code(text[:8000])
 
     price = find_number(
         r"Preis\s*:?\s*([\d.,]+)\s*€",
