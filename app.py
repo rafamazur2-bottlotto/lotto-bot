@@ -104,24 +104,27 @@ def extract_game(name, url):
     parser.feed(html)
 
     text = " ".join(parser.text)
+    text = re.sub(r"\s+", " ", text)
 
     price = find_number(
-        r"Preis\s*[:\-]?\s*([\d.,]+)\s*€",
+        r"Preis\s*:?\s*([\d.,]+)\s*€",
         text
     )
 
     top_prize = find_number(
-        r"Spitzengewinn\s*[:\-]?\s*([\d.,]+)\s*€",
+        r"Spitzengewinn\s*:?\s*([\d.,]+)\s*€",
         text
     )
 
     general_odds = find_number(
-        r"Allgemeine Gewinnchance\s*[:\-]?\s*1\s*:\s*([\d.,]+)",
+        r"(?:Allgemeine\s+)?Gewinnchance.{0,100}?"
+        r"1\s*(?::|/|zu)\s*([\d.,]+)",
         text
     )
 
     top_odds = find_number(
-        r"Chance auf den Spitzengewinn\s*[:\-]?\s*1\s*:\s*([\d.,]+)",
+        r"Chance\s+auf\s+den\s+Spitzengewinn.{0,100}?"
+        r"1\s*(?::|/|zu)\s*([\d.,]+)",
         text
     )
 
