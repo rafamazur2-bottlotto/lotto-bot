@@ -230,8 +230,9 @@ st.divider()
 st.subheader("3. 📈 Najlepsza wartość oczekiwana (EV netto)")
 st.caption(
     "EV netto pokazuje średni wynik matematyczny na jeden los według "
-    "zapisanych danych. Wyższa wartość jest korzystniejsza matematycznie, "
-    "ale nie oznacza gwarantowanej wygranej."
+    "zapisanych danych. Kontrola strony nie oznacza automatycznej weryfikacji "
+    "tabeli nagród ani ponownego obliczenia EV. Wyższa wartość jest "
+    "korzystniejsza matematycznie, ale nie oznacza gwarantowanej wygranej."
 )
 
 ev_rows = []
@@ -242,10 +243,14 @@ for game in games:
             "Zdrapka": game["name"],
             "EV netto na los": money(value),
             "_sort": float(value),
-            "Status źródła": (
-                "Źródło kontrolowane"
+            "Status EV": (
+                game.get("ev_status")
+                or "Wartość zapisana; tabela nagród niezweryfikowana"
+            ),
+            "Kontrola strony": (
+                "Parametry strony odczytane"
                 if game.get("last_successful_check")
-                else "Brak aktualnej kontroli źródła"
+                else "Brak aktualnej kontroli strony"
             ),
         })
 
