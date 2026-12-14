@@ -28,7 +28,18 @@ def pct(value):
 
 
 def odds(value):
-    return "Brak danych" if value is None else f"1 : {value:,.0f}".replace(",", ".")
+    if value is None:
+        return "Brak danych"
+
+    try:
+        number = float(value)
+        if number < 1000:
+            formatted = f"{number:.2f}".replace(".", ",")
+        else:
+            formatted = f"{number:,.0f}".replace(",", ".")
+        return f"1 : {formatted}"
+    except (ValueError, TypeError):
+        return "Brak danych"
 
 
 def rank_games(games, field, reverse=False):
