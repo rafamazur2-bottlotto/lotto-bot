@@ -150,7 +150,7 @@ def extract_game(name, url):
             if len(row) < 2:
                 continue
 
-            count_match = re.search(r"([\d.]+)\s*[x×]", row[0], re.I)
+            count_match = re.search(r"([\d.]+)\s*[x×]?", row[0], re.I)
             amount_match = re.search(r"([\d.,]+)\s*€", row[1], re.I)
 
             if count_match and amount_match:
