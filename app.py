@@ -1,333 +1,372 @@
 
-import re
-import urllib.request
-from datetime import datetime
-from zoneinfo import ZoneInfo
-from html.parser import HTMLParser
-
 import streamlit as st
 import pandas as pd
-
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 st.set_page_config(
     page_title="Lotto Bot Germany",
     page_icon="🎟️",
-    layout="wide"
+    layout="wide",
 )
 
-GAMES = {
-    "Viel Glück": {
-        "url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/viel-glueck-gluecksmotive-2026/viel-glueck-gluecksmotive-2026.html"
+# Zachowujemy tylko trzy dotychczasowe zdrapki.
+GAMES = [
+    {
+        "name": "Viel Glück",
+        "url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/viel-glueck-gluecksmotive-2026/viel-glueck-gluecksmotive-2026.html",
+        "price": 1.00,
+        "top_prize": 10000.00,
+        "top_odds": 500000,
+        "any_odds": 2.81,
+        "series": 1_000_000,
+        "prizes": [
+            (2, 10000),
+            (20, 100),
+            (200, 10),
+            (12200, 5),
+            (51500, 2),
+            (292000, 1),
+        ],
     },
-    "Wild Cash": {
-        "url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/wild-cash-2026/wild-cash-2026.html"
+    {
+        "name": "Wild Cash",
+        "url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/wild-cash-2026/wild-cash-2026.html",
+        "price": 1.00,
+        "top_prize": 10000.00,
+        "top_odds": 700000,
+        "any_odds": 3.80,
+        "series": 2_800_000,
+        "prizes": [
+            (4, 10000),
+            (400, 40),
+            (4800, 20),
+            (15000, 10),
+            (50000, 4),
+            (176000, 2),
+            (490000, 1),
+        ],
     },
-    "Mega 1000": {
-        "url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/mega-1000-2024/mega-1.000-2024.html"
-    }
-}
-
-
-class PageParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.text = []
-        self.tables = []
-        self.in_table = False
-        self.in_row = False
-        self.in_cell = False
-        self.current_table = []
-        self.current_row = []
-        self.current_cell = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "table":
-            self.in_table = True
-            self.current_table = []
-        elif tag == "tr" and self.in_table:
-            self.in_row = True
-            self.current_row = []
-        elif tag in ("td", "th") and self.in_row:
-            self.in_cell = True
-            self.current_cell = []
-
-    def handle_data(self, data):
-        value = data.strip()
-        if value:
-            self.text.append(value)
-            if self.in_cell:
-                self.current_cell.append(value)
-
-    def handle_endtag(self, tag):
-        if tag in ("td", "th") and self.in_cell:
-            self.current_row.append(" ".join(self.current_cell))
-            self.in_cell = False
-        elif tag == "tr" and self.in_row:
-            if self.current_row:
-                self.current_table.append(self.current_row)
-            self.in_row = False
-        elif tag == "table" and self.in_table:
-            if self.current_table:
-                self.tables.append(self.current_table)
-            self.in_table = False
-
-
-def german_number(value):
-    value = value.strip().replace(" ", "")
-    if "," in value:
-        value = value.replace(".", "").replace(",", ".")
-    else:
-        value = value.replace(".", "")
-    try:
-        return float(value)
-    except ValueError:
-        return None
-
-
-def find_number(pattern, text):
-    match = re.search(pattern, text, re.I)
-    if not match:
-        return None
-    return german_number(match.group(1))
-
-
-def extract_game(name, url):
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0 LottoBotGermany"}
-    )
-
-    with urllib.request.urlopen(request, timeout=25) as response:
-        html = response.read().decode("utf-8", errors="replace")
-
-    parser = PageParser()
-    parser.feed(html)
-
-    text = " ".join(parser.text)
-    text = re.sub(r"\s+", " ", text)
-
-    st.subheader("Diagnostyka pobranej strony")
-    st.code(text[:8000])
-
-    price = find_number(
-        r"Preis\s*:?\s*([\d.,]+)\s*€",
-        text
-    )
-
-    top_prize = find_number(
-        r"Spitzengewinn\s*:?\s*([\d.,]+)\s*€",
-        text
-    )
-
-    general_odds = find_number(
-        r"(?:Allgemeine\s+)?Gewinnchance.{0,100}?"
-        r"1\s*(?::|/|zu)\s*([\d.,]+)",
-        text
-    )
-
-    top_odds = find_number(
-        r"Chance\s+auf\s+den\s+Spitzengewinn.{0,100}?"
-        r"1\s*(?::|/|zu)\s*([\d.,]+)",
-        text
-    )
-
-    series = None
-    series_match = re.search(
-        r"Auflagehöhe von\s*([\d.,]+)\s*(Mio\.?|Millionen)?\s*Losen",
-        text,
-        re.I
-    )
-
-    if series_match:
-        series = german_number(series_match.group(1))
-        if series_match.group(2):
-            series *= 1_000_000
-
-    prizes = []
-
-    for table in parser.tables:
-        for row in table:
-            if len(row) < 2:
-                continue
-
-            count_match = re.search(r"([\d.]+)\s*[x×]?", row[0], re.I)
-            amount_match = re.search(r"([\d.,]+)\s*€", row[1], re.I)
-
-            if count_match and amount_match:
-                count = int(count_match.group(1).replace(".", ""))
-                amount = german_number(amount_match.group(1))
-                if amount is not None:
-                    prizes.append((count, amount))
-
-    any_win = 100 / general_odds if general_odds else None
-
-    ev = None
-    if series and prizes and price is not None:
-        total_prizes = sum(count * amount for count, amount in prizes)
-        ev = total_prizes / series - price
-
-    status = "OK"
-    if price is None or general_odds is None:
-        status = "Niepełne dane"
-    elif not prizes or not series:
-        status = "Brak pełnego planu nagród"
-
-    return {
-        "name": name,
-        "price": price,
-        "top_prize": top_prize,
-        "any_win": any_win,
-        "top_odds": top_odds,
-        "series": series,
-        "prizes": len(prizes),
-        "ev": ev,
-        "status": status,
-        "url": url
-    }
-
-
-@st.cache_data(ttl=86400, show_spinner=False)
-def load_games():
-    results = []
-
-    for name, info in GAMES.items():
-        try:
-            results.append(extract_game(name, info["url"]))
-        except Exception as error:
-            results.append({
-                "name": name,
-                "price": None,
-                "top_prize": None,
-                "any_win": None,
-                "top_odds": None,
-                "series": None,
-                "prizes": 0,
-                "ev": None,
-                "status": "Błąd pobierania: " + str(error)[:100],
-                "url": info["url"]
-            })
-
-    return results
+    {
+        "name": "Mega 1.000",
+        "url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/mega-1000-2024/mega-1.000-2024.html",
+        "price": 10.00,
+        "top_prize": 1000.00,
+        "top_odds": 1000,
+        "any_odds": 3.94,
+        "series": 1_200_000,
+        "prizes": [
+            (1200, 1000),
+            (3000, 200),
+            (30000, 50),
+            (120000, 20),
+            (150000, 10),
+        ],
+    },
+]
 
 
 def euro(value):
     if value is None:
         return "Brak danych"
-    return f"{value:,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+
+    return (
+        f"{value:,.2f} €"
+        .replace(",", "X")
+        .replace(".", ",")
+        .replace("X", ".")
+    )
 
 
 def percent(value):
     if value is None:
         return "Brak danych"
-    return f"{value:.2f}%"
+
+    return f"{value:.2f}%".replace(".", ",")
 
 
-st.title("🎟️ LOTTO BOT GERMANY")
-st.caption("Analiza internetowych zdrapek WestLotto")
+def calculate(game):
+    total_payout = sum(
+        count * amount
+        for count, amount in game["prizes"]
+    )
 
-st.info(
-    "Bot analizuje publiczne dane. Nie kupuje losów. "
-    "Nie istnieje gwarantowana metoda wygranej."
+    prize_count = sum(
+        count
+        for count, _ in game["prizes"]
+    )
+
+    ev_payout = (
+        total_payout / game["series"]
+        if game["series"]
+        else None
+    )
+
+    ev_net = (
+        ev_payout - game["price"]
+        if ev_payout is not None
+        else None
+    )
+
+    any_win_pct = (
+        100 / game["any_odds"]
+        if game["any_odds"]
+        else None
+    )
+
+    return {
+        **game,
+        "total_payout": total_payout,
+        "prize_count": prize_count,
+        "ev_payout": ev_payout,
+        "ev_net": ev_net,
+        "any_win_pct": any_win_pct,
+        "profit_odds": None,
+    }
+
+
+games = [calculate(game) for game in GAMES]
+
+now = datetime.now(
+    ZoneInfo("Europe/Berlin")
 )
 
-if st.button("🔄 Odśwież dane teraz", use_container_width=True):
-    st.cache_data.clear()
+st.title("🎟️ LOTTO BOT GERMANY")
+
+st.caption(
+    "Analiza internetowych zdrapek WestLotto"
+)
+
+st.info(
+    "Bot analizuje opublikowane dane. "
+    "Nie kupuje losów i nie przewiduje wyników. "
+    "Nie istnieje dzień ani godzina, które zwiększają "
+    "szansę wygranej. Każdy los jest niezależny."
+)
+
+st.caption(
+    "Dane wbudowane w tę wersję. "
+    "Uruchomienie dashboardu: "
+    + now.strftime("%d.%m.%Y %H:%M")
+    + " (czas Berlin)."
+)
+
+if st.button("🔄 Odśwież widok"):
     st.rerun()
 
-with st.spinner("Pobieram dane z WestLotto..."):
-    games = load_games()
 
-now = datetime.now(ZoneInfo("Europe/Berlin"))
-st.caption("Ostatnie pobranie: " + now.strftime("%d.%m.%Y, %H:%M:%S"))
+# ==========================================
+# NASZE ZDRAPKI
+# ==========================================
 
 st.subheader("Nasze zdrapki")
 
 for game in games:
+
     with st.container(border=True):
-        st.markdown("### " + game["name"])
-        st.write("Status danych: " + game["status"])
-        st.write("Cena: " + euro(game["price"]))
-        st.write("Główna nagroda: " + euro(game["top_prize"]))
-        st.write("Ogólna szansa na wygraną: " + percent(game["any_win"]))
 
-        if game["top_odds"] is not None:
-            st.write(f"Szansa na główną nagrodę: 1 : {game['top_odds']:,.0f}")
-        else:
-            st.write("Szansa na główną nagrodę: Brak danych")
+        st.markdown(
+            f"### {game['name']}"
+        )
 
-        st.markdown(f"[Oficjalne źródło WestLotto]({game['url']})")
+        c1, c2, c3 = st.columns(3)
+
+        c1.metric(
+            "Cena losu",
+            euro(game["price"])
+        )
+
+        c2.metric(
+            "Główna nagroda",
+            euro(game["top_prize"])
+        )
+
+        c3.metric(
+            "Szansa na główną nagrodę",
+            f"1 : {game['top_odds']:,}".replace(",", ".")
+        )
+
+        c1.write(
+            "**Ogólna szansa na wygraną:** "
+            + percent(game["any_win_pct"])
+            + f" (1 : {game['any_odds']:.2f})"
+        )
+
+        c2.write(
+            "**Wielkość serii:** "
+            + f"{game['series']:,}".replace(",", ".")
+        )
+
+        c3.write(
+            "**EV netto:** "
+            + euro(game["ev_net"])
+        )
+
+        st.markdown(
+            f"[Oficjalne źródło WestLotto]({game['url']})"
+        )
+
+
+# ==========================================
+# RANKINGI
+# ==========================================
 
 st.divider()
+
 st.header("📊 Trzy niezależne rankingi")
 
-st.subheader("🎯 Ranking – dowolna wygrana")
 
-available = [
-    game for game in games
-    if game["any_win"] is not None
-]
+# ==========================================
+# RANKING 1 - DOWOLNA WYGRANA
+# ==========================================
 
-available.sort(key=lambda x: x["any_win"], reverse=True)
-
-if available:
-    for position, game in enumerate(available, 1):
-        st.write(
-            f"**{position}. {game['name']}** — "
-            f"{percent(game['any_win'])}"
-        )
-else:
-    st.warning("Brak danych do rankingu.")
-
-st.divider()
-st.subheader("💰 Ranking – zysk netto")
-
-st.info(
-    "Brak danych, jeśli oficjalne źródła nie podają "
-    "wiarygodnej łącznej szansy na wygraną większą niż cena losu. "
-    "Nie utożsamiamy dowolnej wygranej z zyskiem netto."
+st.subheader(
+    "🎯 Ranking — dowolna wygrana"
 )
 
-for game in games:
-    st.write(f"**{game['name']}** — Brak danych")
+rank_any = sorted(
+    games,
+    key=lambda x: x["any_win_pct"],
+    reverse=True
+)
 
-st.divider()
-st.subheader("📈 Ranking – wartość oczekiwana netto")
+for i, game in enumerate(rank_any, 1):
 
-ev_available = [
-    game for game in games
-    if game["ev"] is not None
-    and game["status"] == "OK"
-]
-
-ev_available.sort(key=lambda x: x["ev"], reverse=True)
-
-if ev_available:
-    for position, game in enumerate(ev_available, 1):
-        st.write(
-            f"**{position}. {game['name']}** — "
-            f"{euro(game['ev'])} na los"
-        )
-else:
-    st.warning(
-        "Brak danych do obliczenia EV. "
-        "Potrzebny jest pełny plan nagród i wielkość serii."
+    st.write(
+        f"**{i}. {game['name']}** — "
+        f"{percent(game['any_win_pct'])}"
     )
 
 st.caption(
-    "EV obliczane z opublikowanego planu nagród i wielkości serii. "
-    "Jeśli plan jest niepełny lub nie da się go odczytać, wynik nie jest prezentowany."
+    "Dowolna wygrana może oznaczać również "
+    "zwrot ceny losu. Nie jest to równoznaczne "
+    "z zyskiem."
 )
+
+
+# ==========================================
+# RANKING 2 - ZYSK NETTO
+# ==========================================
 
 st.divider()
-st.subheader("📅 Aktualizacja danych")
 
-st.write(
-    "Dane są pobierane przy uruchomieniu aplikacji i przechowywane "
-    "w pamięci podręcznej maksymalnie 24 godziny. "
-    "Przycisk odświeżania wymusza ponowne pobranie."
+st.subheader(
+    "💶 Ranking — zysk netto"
 )
 
+st.info(
+    "Brak wiarygodnych danych do obliczenia "
+    "dokładnej szansy zysku netto. "
+    "Nie utożsamiamy liczby pozycji w planie nagród "
+    "z liczbą unikalnych losów z zyskiem, ponieważ "
+    "na jednym losie mogą wystąpić wielokrotne wygrane."
+)
+
+for game in games:
+
+    st.write(
+        f"**{game['name']}** — Brak danych"
+    )
+
+
+# ==========================================
+# RANKING 3 - WARTOŚĆ OCZEKIWANA
+# ==========================================
+
+st.divider()
+
+st.subheader(
+    "📈 Ranking — wartość oczekiwana (EV)"
+)
+
+rank_ev = sorted(
+    games,
+    key=lambda x: x["ev_net"],
+    reverse=True
+)
+
+for i, game in enumerate(rank_ev, 1):
+
+    st.write(
+        f"**{i}. {game['name']}** — "
+        f"{euro(game['ev_net'])} netto na los "
+        f"(średnia wypłata: "
+        f"{euro(game['ev_payout'])})"
+    )
+
+st.caption(
+    "EV obliczono jako sumę wartości nagród "
+    "z opublikowanego planu podzieloną przez "
+    "wielkość serii, a następnie pomniejszoną "
+    "o cenę losu. Wynik zakłada kompletny plan "
+    "nagród i podaną wielkość serii. "
+    "Nie oznacza gwarantowanego wyniku "
+    "pojedynczego losu."
+)
+
+
+# ==========================================
+# SZCZEGÓŁOWE TABELE NAGRÓD
+# ==========================================
+
+st.divider()
+
+st.subheader(
+    "📋 Szczegóły planów nagród"
+)
+
+for game in games:
+
+    with st.expander(
+        f"{game['name']} — pokaż tabelę nagród"
+    ):
+
+        table = pd.DataFrame(
+            [
+                {
+                    "Liczba nagród":
+                        f"{count:,}".replace(",", "."),
+
+                    "Wygrana":
+                        euro(amount),
+
+                    "Łączna wartość":
+                        euro(count * amount),
+                }
+
+                for count, amount in game["prizes"]
+            ]
+        )
+
+        st.dataframe(
+            table,
+            hide_index=True,
+            use_container_width=True
+        )
+
+        st.write(
+            "**Suma wartości nagród:** "
+            + euro(game["total_payout"])
+        )
+
+        st.write(
+            "**Liczba pozycji/nagród w planie:** "
+            + f"{game['prize_count']:,}".replace(",", ".")
+        )
+
+        st.write(
+            "**Wielkość serii:** "
+            + f"{game['series']:,}".replace(",", ".")
+        )
+
+
+# ==========================================
+# INFORMACJA KOŃCOWA
+# ==========================================
+
 st.warning(
-    "Bot nie przewiduje wyników losowania. "
-    "Każdy los jest niezależny, a gra wiąże się z ryzykiem utraty pieniędzy."
+    "To narzędzie służy wyłącznie do analizy "
+    "statystycznej. Loteria nie jest inwestycją. "
+    "Wartość oczekiwana jest ujemna dla wszystkich "
+    "trzech gier według wprowadzonych planów."
 )
