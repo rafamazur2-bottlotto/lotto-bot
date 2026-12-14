@@ -103,7 +103,7 @@ def extract_game(name, url):
     parser = PageParser()
     parser.feed(html)
 
-        text = " ".join(parser.text)
+    text = " ".join(parser.text)
     text = re.sub(r"\s+", " ", text)
 
     st.subheader("Diagnostyka pobranej strony")
