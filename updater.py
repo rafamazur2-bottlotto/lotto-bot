@@ -173,11 +173,11 @@ def update_game(game):
         updated = []
 
         field_map = {
-            "price_eur": "price_eur",
-            "top_prize_eur": "top_prize_eur",
-            "series_size": "series_size",
-            "general_odds": "general_odds",
-            "top_prize_odds": "top_prize_odds"
+    "price_eur": "price",
+    "top_prize_eur": "top_prize",
+    "series_size": "series",
+    "general_odds": "general_odds",
+    "top_prize_odds": "top_odds"
         }
 
         for source_key, target_key in field_map.items():
