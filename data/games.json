@@ -35,8 +35,20 @@
                 1
             ]
         ],
-        "status": "Strona sprawdzona; brak jednoznacznych zmian",
-        "last_checked": "2026-12-14T23:07:00+01:00"
+        "status": "Strona pobrana; odczytano 2 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-14T23:24:11+01:00",
+        "last_check_fields_found": [
+            "price",
+            "general_odds"
+        ],
+        "last_check_fields_missing": [
+            "top_prize",
+            "series",
+            "top_odds"
+        ],
+        "last_changed_fields": [],
+        "last_page_sha256": "d3757afb8327603d7d0e37bf4288289c5692d3eb45274006247431044dcaa68b",
+        "last_successful_check": "2026-12-14T23:24:11+01:00"
     },
     {
         "name": "Wild Cash",
@@ -78,8 +90,20 @@
                 1
             ]
         ],
-        "status": "Strona sprawdzona; brak jednoznacznych zmian",
-        "last_checked": "2026-12-14T23:07:01+01:00"
+        "status": "Strona pobrana; odczytano 2 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-14T23:24:12+01:00",
+        "last_check_fields_found": [
+            "price",
+            "general_odds"
+        ],
+        "last_check_fields_missing": [
+            "top_prize",
+            "series",
+            "top_odds"
+        ],
+        "last_changed_fields": [],
+        "last_page_sha256": "b3d4f621878c93c249002270790148c0e0c043899b8312608acfe94711070ddb",
+        "last_successful_check": "2026-12-14T23:24:12+01:00"
     },
     {
         "name": "Mega 1000",
@@ -113,6 +137,16 @@
                 10
             ]
         ],
-        "status": "Plan nagród przepisany ze zrzutu ekranu; brak zweryfikowanego adresu i szans"
+        "status": "Brak adresu źródła; danych nie zmieniono",
+        "last_checked": "2026-12-14T23:24:13+01:00",
+        "last_check_fields_found": [],
+        "last_check_fields_missing": [
+            "price",
+            "top_prize",
+            "series",
+            "general_odds",
+            "top_odds"
+        ],
+        "last_changed_fields": []
     }
 ]
