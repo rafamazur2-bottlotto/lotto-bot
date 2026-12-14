@@ -115,37 +115,103 @@ def find_value(text, patterns):
 
 
 def extract_data(html):
+    """
+    Odczytuje parametry z oficjalnych stron WestLotto.
+    Nazwy są dopasowane do aktualnego tekstu stron:
+    Preis, Spitzengewinn, Allgemeine Gewinnchance,
+    Chance auf den Spitzengewinn oraz Auflagenhöhe.
+    """
     text = clean_text(html)
-    data = {
-        "price_eur": find_value(text, [
-            r"(?:Lospreis|Preis\s+pro\s+Los|Preis)\s*:?\s*([\d.,]+)\s*€",
-        ]),
-        "top_prize_eur": find_value(text, [
-            r"(?:Hauptgewinn|Hauptpreis)\s*:?\s*([\d.,]+)\s*€",
-        ]),
-        "series_size": find_value(text, [
-            r"(?:Losanzahl|Auflage|Anzahl\s+der\s+Lose)\s*:?\s*([\d.]+)",
-        ]),
-        "general_odds": None,
-        "top_prize_odds": None,
-    }
 
+    def find_money(patterns):
+        for pattern in patterns:
+            match = re.search(pattern, text, flags=re.IGNORECASE)
+            if match:
+                value = parse_number(match.group(1))
+                if value is not None:
+                    return value
+        return None
+
+    price = find_money([
+        r"\bPreis\s*:?\s*([\d.,]+)\s*(?:€|EUR)(?=\s|$)",
+        r"\bLospreis\s*:?\s*([\d.,]+)\s*(?:€|EUR)(?=\s|$)",
+        r"\bPreis\s+pro\s+Los\s*:?\s*([\d.,]+)\s*(?:€|EUR)(?=\s|$)",
+    ])
+
+    top_prize = find_money([
+        r"\bSpitzengewinn\s*:?\s*([\d.,]+)\s*(?:€|EUR)(?=\s|$)",
+        r"\bHauptgewinn\s*:?\s*([\d.,]+)\s*(?:€|EUR)(?=\s|$)",
+        r"\bHauptpreis\s*:?\s*([\d.,]+)\s*(?:€|EUR)(?=\s|$)",
+    ])
+
+    # Wielkość serii na stronach WestLotto jest opisana np.
+    # "Auflagenhöhe von 1 Mio. Losen" albo "2,8 Mio. Losen".
+    series_size = None
+    series_patterns = [
+        r"\bAuflagenhöhe\s+(?:von|:)?\s*([\d.,]+)\s*(Mio\.?|Millionen?)\s+Losen\b",
+        r"\b(?:Losanzahl|Anzahl\s+der\s+Lose|Auflage)\s*:?\s*([\d.]+)\b",
+    ]
+    for pattern in series_patterns:
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+        if not match:
+            continue
+        number = parse_number(match.group(1))
+        if number is None:
+            continue
+        if len(match.groups()) > 1 and match.group(2):
+            series_size = int(number * 1_000_000)
+        else:
+            series_size = int(number)
+        break
+
+    # Rozdzielamy dwa rodzaje szans, aby nie pomylić szansy głównej
+    # z ogólną szansą na dowolną wygraną.
+    general_odds = None
     general_match = re.search(
-        r"(?:Gewinnchance|Gewinnwahrscheinlichkeit).{0,120}?\b1\s*:\s*([\d.,]+)",
-        text, flags=re.IGNORECASE,
+        r"\bAllgemeine\s+Gewinnchance\s*=?\s*1\s*:\s*([\d.,]+)",
+        text,
+        flags=re.IGNORECASE,
     )
     if general_match:
-        data["general_odds"] = parse_number(general_match.group(1))
+        general_odds = parse_number(general_match.group(1))
 
+    top_prize_odds = None
     top_match = re.search(
-        r"(?:Chance\s+auf\s+den?\s+Hauptgewinn|"
-        r"Wahrscheinlichkeit\s+auf\s+den?\s+Hauptgewinn|"
-        r"Hauptgewinn|Hauptpreis).{0,140}?\b1\s*:\s*([\d.,]+)",
-        text, flags=re.IGNORECASE,
+        r"\bChance\s+auf\s+den\s+Spitzengewinn\s*=?\s*1\s*:\s*([\d.,]+)",
+        text,
+        flags=re.IGNORECASE,
     )
     if top_match:
-        data["top_prize_odds"] = parse_number(top_match.group(1))
-    return data
+        top_prize_odds = parse_number(top_match.group(1))
+
+    # Awaryjne warianty etykiet spotykane w starszych opisach.
+    if general_odds is None:
+        general_match = re.search(
+            r"(?:Gewinnchance|Gewinnwahrscheinlichkeit).{0,120}?\b1\s*:\s*([\d.,]+)",
+            text,
+            flags=re.IGNORECASE,
+        )
+        if general_match:
+            general_odds = parse_number(general_match.group(1))
+
+    if top_prize_odds is None:
+        top_match = re.search(
+            r"(?:Chance\s+auf\s+den?\s+Hauptgewinn|"
+            r"Wahrscheinlichkeit\s+auf\s+den?\s+Hauptgewinn|"
+            r"Hauptgewinn|Hauptpreis).{0,140}?\b1\s*:\s*([\d.,]+)",
+            text,
+            flags=re.IGNORECASE,
+        )
+        if top_match:
+            top_prize_odds = parse_number(top_match.group(1))
+
+    return {
+        "price_eur": price,
+        "top_prize_eur": top_prize,
+        "series_size": series_size,
+        "general_odds": general_odds,
+        "top_prize_odds": top_prize_odds,
+    }
 
 
 def update_game(game):
@@ -228,10 +294,10 @@ def main():
     # Zapisujemy także statusy błędów, nie tylko udane odczyty.
     save_games(games)
     logger.info(
-        "KONIEC | pobrane strony: %s/%s | błędy: %s",
+        "KONIEC | pobrane strony: %s/%s | błędy/brak źródła: %s",
         checked, len(games), failed,
     )
-    print(f"Zakończono. Pobrano strony: {checked}/{len(games)}. Błędy: {failed}.")
+    print(f"Zakończono. Pobrano strony: {checked}/{len(games)}. Błędy/brak źródła: {failed}.")
 
 
 if __name__ == "__main__":
