@@ -1,0 +1,42 @@
+
+[
+  {
+    "name": "Viel Glück",
+    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/viel-glueck-gluecksmotive-2026/viel-glueck-gluecksmotive-2026.html",
+    "price": 1.0,
+    "top_prize": 10000,
+    "general_odds": 2.81,
+    "top_odds": 500000,
+    "series": 1000000,
+    "net_profit_chance": null,
+    "ev_net": -0.52,
+    "prizes": [[2, 10000], [20, 100], [200, 10], [12200, 5], [51500, 2], [292000, 1]],
+    "status": "Dane początkowe z planu nagród; szansa zysku netto: brak danych"
+  },
+  {
+    "name": "Wild Cash",
+    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/wild-cash-2026/wild-cash-2026.html",
+    "price": 1.0,
+    "top_prize": 10000,
+    "general_odds": 3.8,
+    "top_odds": 700000,
+    "series": 2800000,
+    "net_profit_chance": null,
+    "ev_net": -0.52,
+    "prizes": [[4, 10000], [400, 40], [4800, 20], [15000, 10], [50000, 4], [176000, 2], [490000, 1]],
+    "status": "Dane początkowe z planu nagród; szansa zysku netto: brak danych"
+  },
+  {
+    "name": "Mega 1000",
+    "source_url": "",
+    "price": 10.0,
+    "top_prize": 1000,
+    "general_odds": null,
+    "top_odds": null,
+    "series": 1200000,
+    "net_profit_chance": null,
+    "ev_net": -4.0,
+    "prizes": [[1200, 1000], [3000, 200], [30000, 50], [120000, 20], [150000, 10]],
+    "status": "Plan nagród przepisany ze zrzutu ekranu; brak zweryfikowanego adresu i szans"
+  }
+]
