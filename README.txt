@@ -1,26 +1,40 @@
-LOTTO BOT GERMANY — automatyczna aktualizacja
+LOTTO BOT GERMANY — wersja do Streamlit Cloud / komputera
 
-Zawartość:
-- app.py: dashboard Streamlit
-- updater.py: pobieranie aktualnych danych z trzech zapisanych stron WestLotto
-- data/games.json: dane i tabela nagród
-- .github/workflows/daily-update.yml: codzienna aktualizacja GitHub Actions
+ZAWARTOŚĆ
+- app.py                 dashboard i trzy rankingi
+- updater.py             ostrożna aktualizacja danych z publicznych stron
+- data/games.json        stała lista trzech gier i dane początkowe
+- requirements.txt       wymagane biblioteki
+- logs/                  logi aktualizacji
 
-INSTALACJA W REPOZYTORIUM:
-1. Zastąp app.py plikiem z paczki.
-2. Dodaj updater.py do głównego katalogu repozytorium.
-3. Dodaj katalog data wraz z games.json.
-4. Dodaj requirements.txt.
-5. Dodaj .github/workflows/daily-update.yml (z zachowaniem ścieżki).
-6. W GitHub otwórz zakładkę Actions i sprawdź, czy workflow jest włączony.
-7. Uruchom go ręcznie raz przez Actions > Daily WestLotto data update > Run workflow.
+LISTA GIER
+Zachowano wyłącznie: Viel Glück, Wild Cash i Mega 1000.
+Nie dodawaj sezonowych zdrapek.
 
-HARMONOGRAM:
-Cron 06:00 UTC = 07:00 w Niemczech zimą i 08:00 latem.
-GitHub Actions może rozpocząć zadanie z kilkuminutowym opóźnieniem.
+WAŻNE O DANYCH
+- „Dowolna wygrana” nie oznacza automatycznie zysku netto.
+- Szansa zysku netto pozostaje „Brak danych”, jeśli nie jest oficjalnie podana.
+- Mega 1000: plan nagród i seria zostały przepisane ze zrzutu ekranu. Cena 10 EUR wynika z informacji podanej w rozmowie. Nie udało się potwierdzić adresu oficjalnej strony ani szans, dlatego pola te pozostają puste.
+- EV Mega 1000 (-4 EUR) to obliczenie z planu nagród: 7 200 000 EUR / 1 200 000 losów = 6 EUR wypłaty brutto na los; minus cena 10 EUR. To EV planu, nie prognoza wyniku konkretnego losu.
+- Dla Viel Glück i Wild Cash EV netto wynosi -0,52 EUR na los na podstawie planu nagród i serii.
+- Bot nie kupuje losów i nie przewiduje wyników.
 
-WAŻNE:
-- Lista gier pozostaje stała: Viel Glück, Wild Cash, Mega 1.000.
-- Gdy parser nie znajdzie wartości, zachowuje ostatnią znaną wartość i zapisuje status.
-- Mega 1.000 może nie publikować kompletnego planu nagród w parsowalnej części strony; w takim wypadku trzeba sprawdzić status i nie traktować zachowanej tabeli jako potwierdzonej aktualizacji.
-- To nie jest zakupowy bot. Nie ma funkcji kupowania losów.
+URUCHOMIENIE NA KOMPUTERZE WINDOWS
+1. Zainstaluj Python 3.12 lub nowszy.
+2. Otwórz PowerShell w folderze LottoBot_AutoUpdate.
+3. Wykonaj:
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   streamlit run app.py
+
+RĘCZNA AKTUALIZACJA
+W aktywnym środowisku uruchom:
+   python updater.py
+
+STREAMLIT CLOUD
+Wgraj zawartość folderu do repozytorium GitHub, zachowując folder data i jego plik games.json. W ustawieniach aplikacji wybierz app.py jako plik główny.
+Samo uruchomienie dashboardu nie zapewnia codziennego harmonogramu aktualizacji. Streamlit Cloud nie uruchamia automatycznie updater.py codziennie.
+
+Jeżeli WestLotto zmieni układ strony, parser może nie rozpoznać danych. W takim przypadku zachowa ostatnie zapisane wartości i dopisze błąd do logs/updater.log.

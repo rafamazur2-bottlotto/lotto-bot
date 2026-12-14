@@ -1,42 +1,42 @@
 import json
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
 
+BASE = Path(__file__).resolve().parent
+DATA_FILE = BASE / "data" / "games.json"
+
 st.set_page_config(page_title="Lotto Bot Germany", page_icon="🎟️", layout="wide")
 
-DATA_FILE = Path("data/games.json")
 
 def load_games():
-    if not DATA_FILE.exists():
-        return []
-    return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    with DATA_FILE.open("r", encoding="utf-8") as f:
+        return json.load(f)
 
-def euro(value):
+
+def money(value):
     if value is None:
         return "Brak danych"
     return f"{value:,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
 
-def percent(value):
-    if value is None:
-        return "Brak danych"
-    return f"{value:.2f}%".replace(".", ",")
 
-def calc(game):
-    prizes = game.get("prizes", [])
-    series = game.get("series")
-    price = game.get("price")
-    payout = sum(row[0] * row[1] for row in prizes) if prizes else None
-    ev_payout = payout / series if payout is not None and series else None
-    ev_net = ev_payout - price if ev_payout is not None and price is not None else None
-    odds = game.get("any_odds")
-    return {**game, "any_win_pct": 100 / odds if odds else None,
-            "ev_payout": ev_payout, "ev_net": ev_net, "total_payout": payout}
+def pct(value):
+    return "Brak danych" if value is None else f"{value:.2f}%".replace(".", ",")
 
-games = [calc(g) for g in load_games()]
+
+def odds(value):
+    return "Brak danych" if value is None else f"1 : {value:,.0f}".replace(",", ".")
+
+
+def rank_games(games, field, reverse=False):
+    valid = [g for g in games if g.get(field) is not None]
+    return sorted(valid, key=lambda g: g[field], reverse=reverse)
+
+
+games = load_games()
 now = datetime.now(ZoneInfo("Europe/Berlin"))
 
 st.title("🎟️ LOTTO BOT GERMANY")
@@ -47,62 +47,52 @@ st.caption(f"Ostatnie uruchomienie dashboardu: {now:%d.%m.%Y %H:%M} (czas Berlin
 if st.button("🔄 Odśwież widok"):
     st.rerun()
 
-st.subheader("Nasze zdrapki")
+st.header("Nasze zdrapki")
 for game in games:
     with st.container(border=True):
-        st.markdown(f"### {game['name']}")
+        st.subheader(game["name"])
         c1, c2, c3 = st.columns(3)
-        c1.metric("Cena losu", euro(game.get("price")))
-        c2.metric("Główna nagroda", euro(game.get("top_prize")))
-        odds = game.get("top_odds")
-        c3.metric("Szansa na główną nagrodę", f"1 : {odds:,.0f}".replace(",", ".") if odds else "Brak danych")
-        st.write(f"**Ogólna szansa na wygraną:** {percent(game['any_win_pct'])}")
-        st.write(f"**Wielkość serii:** {game.get('series'):,}".replace(",", ".") if game.get("series") else "**Wielkość serii:** Brak danych")
-        st.write(f"**EV netto:** {euro(game['ev_net'])}")
-        st.caption(f"Status źródła: {game.get('source_status', 'Brak statusu')}")
-        st.caption(f"Ostatnie sprawdzenie: {game.get('last_checked') or 'Jeszcze nie sprawdzono przez updater'}")
-        st.markdown(f"[Oficjalne źródło WestLotto]({game['url']})")
+        c1.metric("Cena losu", money(game.get("price")))
+        c2.metric("Ogólna szansa na wygraną", odds(game.get("general_odds")))
+        c3.metric("Główna nagroda", money(game.get("top_prize")))
+        c4, c5, c6 = st.columns(3)
+        c4.metric("Wielkość serii", "Brak danych" if game.get("series") is None else f"{game['series']:,}".replace(",", "."))
+        c5.metric("Szansa na główną nagrodę", odds(game.get("top_odds")))
+        c6.metric("EV netto", money(game.get("ev_net")))
+        st.caption("Status danych: " + game.get("status", "Niezweryfikowane"))
+        if game.get("source_url"):
+            st.markdown(f"[Oficjalne źródło WestLotto]({game['source_url']})")
+        if game.get("prizes"):
+            with st.expander("Plan nagród zapisany w danych"):
+                st.dataframe(pd.DataFrame(game["prizes"], columns=["Liczba nagród", "Wygrana"]), hide_index=True, use_container_width=True)
 
 st.divider()
 st.header("📊 Trzy niezależne rankingi")
-
 st.subheader("🎯 Ranking — dowolna wygrana")
-rank_any = sorted([g for g in games if g["any_win_pct"] is not None],
-                  key=lambda x: x["any_win_pct"], reverse=True)
-for i, game in enumerate(rank_any, 1):
-    st.write(f"**{i}. {game['name']}** — {percent(game['any_win_pct'])}")
-
-st.caption("Dowolna wygrana może oznaczać zwrot ceny losu; nie jest tym samym co zysk netto.")
+st.caption("Niższy mianownik oznacza większą szansę. Dowolna wygrana może oznaczać tylko zwrot ceny losu.")
+ranked = rank_games(games, "general_odds")
+if ranked:
+    for i, g in enumerate(ranked, 1):
+        st.write(f"**{i}. {g['name']}** — {odds(g['general_odds'])}")
+else:
+    st.warning("Brak zweryfikowanych danych do rankingu.")
 
 st.divider()
 st.subheader("💶 Ranking — zysk netto")
-st.info("Dokładna szansa zysku netto: brak danych, jeśli WestLotto jej nie publikuje wprost. Nie wyliczamy jej z liczby pozycji w tabeli, ponieważ możliwe są wielokrotne wygrane na jednym losie.")
-for game in games:
-    st.write(f"**{game['name']}** — Brak danych")
+st.caption("Zysk netto oznacza nagrodę większą niż cena losu. Nie wyliczamy go z samej liczby pozycji w planie nagród, jeśli nie jest znana metodologia liczenia unikalnych losów.")
+for g in games:
+    st.write(f"**{g['name']}** — {pct(g.get('net_profit_chance'))}")
 
 st.divider()
 st.subheader("📈 Ranking — wartość oczekiwana")
-rank_ev = sorted([g for g in games if g["ev_net"] is not None],
-                 key=lambda x: x["ev_net"], reverse=True)
-for i, game in enumerate(rank_ev, 1):
-    st.write(f"**{i}. {game['name']}** — {euro(game['ev_net'])} netto na los (średnia wypłata: {euro(game['ev_payout'])})")
-
-st.caption("EV jest obliczane z planu nagród i wielkości serii zapisanych w data/games.json. Jeśli plan jest niepełny, wynik może być niepełny.")
+ev_rank = rank_games(games, "ev_net", reverse=True)
+if ev_rank:
+    for i, g in enumerate(ev_rank, 1):
+        st.write(f"**{i}. {g['name']}** — {money(g['ev_net'])} na los")
+else:
+    st.warning("Brak pełnych danych do obliczenia EV.")
 
 st.divider()
-st.subheader("📋 Szczegóły planów nagród")
-for game in games:
-    with st.expander(f"{game['name']} — tabela nagród"):
-        rows = game.get("prizes", [])
-        if rows:
-            df = pd.DataFrame([{
-                "Liczba nagród": f"{count:,}".replace(",", "."),
-                "Wygrana": euro(amount),
-                "Łączna wartość": euro(count * amount),
-            } for count, amount in rows])
-            st.dataframe(df, hide_index=True, use_container_width=True)
-            st.write(f"**Suma wartości nagród:** {euro(game['total_payout'])}")
-        else:
-            st.warning("Brak danych o planie nagród.")
-
-st.warning("Loteria nie jest inwestycją. Statystyki nie gwarantują wygranej.")
+st.subheader("📅 Aktualizacja danych")
+st.write("Dane są pobierane przez osobny skrypt updater.py. W Streamlit Cloud uruchomienie dashboardu nie oznacza automatycznej codziennej aktualizacji — harmonogram trzeba skonfigurować osobno.")
+st.warning("Bot nie przewiduje wyników losowania. Nie istnieje dzień ani godzina zakupu, które zwiększają prawdopodobieństwo wygranej.")
