@@ -35,20 +35,19 @@
                 1
             ]
         ],
-        "status": "Strona pobrana; odczytano 2 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-14T23:24:11+01:00",
+        "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-14T23:31:36+01:00",
         "last_check_fields_found": [
             "price",
-            "general_odds"
-        ],
-        "last_check_fields_missing": [
             "top_prize",
             "series",
+            "general_odds",
             "top_odds"
         ],
+        "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "d3757afb8327603d7d0e37bf4288289c5692d3eb45274006247431044dcaa68b",
-        "last_successful_check": "2026-12-14T23:24:11+01:00"
+        "last_page_sha256": "fc6574fe8414e5b21c3ef103cde3307aa77d11505d348ba74eb271bbe0c8995d",
+        "last_successful_check": "2026-12-14T23:31:36+01:00"
     },
     {
         "name": "Wild Cash",
@@ -90,20 +89,19 @@
                 1
             ]
         ],
-        "status": "Strona pobrana; odczytano 2 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-14T23:24:12+01:00",
+        "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-14T23:31:37+01:00",
         "last_check_fields_found": [
             "price",
-            "general_odds"
-        ],
-        "last_check_fields_missing": [
             "top_prize",
             "series",
+            "general_odds",
             "top_odds"
         ],
+        "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "b3d4f621878c93c249002270790148c0e0c043899b8312608acfe94711070ddb",
-        "last_successful_check": "2026-12-14T23:24:12+01:00"
+        "last_page_sha256": "e11359778f67f0666f8c039fcb515703ccd09d6ed57b3b9a66750e3ebb4fe6ac",
+        "last_successful_check": "2026-12-14T23:31:37+01:00"
     },
     {
         "name": "Mega 1000",
@@ -138,7 +136,7 @@
             ]
         ],
         "status": "Brak adresu źródła; danych nie zmieniono",
-        "last_checked": "2026-12-14T23:24:13+01:00",
+        "last_checked": "2026-12-14T23:31:38+01:00",
         "last_check_fields_found": [],
         "last_check_fields_missing": [
             "price",
