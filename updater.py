@@ -1,75 +1,253 @@
-"""Conservative updater: refreshes only fields that can be read unambiguously.
-Unknown or unparsed values remain unchanged and are never guessed.
-"""
+
 import json
 import re
-import urllib.request
-from datetime import datetime
+import logging
+import requests
+
 from pathlib import Path
+from datetime import datetime
 from zoneinfo import ZoneInfo
-from html.parser import HTMLParser
+from bs4 import BeautifulSoup
+
 
 BASE = Path(__file__).resolve().parent
 DATA_FILE = BASE / "data" / "games.json"
-LOG_FILE = BASE / "logs" / "updater.log"
+LOG_DIR = BASE / "logs"
+LOG_DIR.mkdir(exist_ok=True)
 
-class TextParser(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.parts=[]
-    def handle_data(self, data):
-        value = " ".join(data.split())
-        if value: self.parts.append(value)
+logging.basicConfig(
+    filename=LOG_DIR / "updater.log",
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    encoding="utf-8"
+)
 
-def log(message):
-    LOG_FILE.parent.mkdir(exist_ok=True)
-    stamp = datetime.now(ZoneInfo("Europe/Berlin")).isoformat(timespec="seconds")
-    with LOG_FILE.open("a", encoding="utf-8") as f: f.write(f"{stamp} | {message}\n")
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+    )
+}
 
-def read_page(url):
-    req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 LottoBotGermany/1.0"})
-    with urllib.request.urlopen(req, timeout=25) as response:
-        raw = response.read()
-        charset = response.headers.get_content_charset() or "utf-8"
-    html = raw.decode(charset, errors="replace")
-    parser=TextParser(); parser.feed(html)
-    return re.sub(r"\s+", " ", " ".join(parser.parts))
+TIMEOUT = 20
 
-def parse_german_number(value):
-    value=value.replace(".", "").replace(",", ".")
-    try: return float(value)
-    except ValueError: return None
 
-def find_number(pattern, text):
-    match=re.search(pattern, text, re.I)
-    return parse_german_number(match.group(1)) if match else None
+def load_games():
+    if not DATA_FILE.exists():
+        raise FileNotFoundError(f"Brak pliku: {DATA_FILE}")
+
+    with DATA_FILE.open("r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    if not isinstance(data, list):
+        raise ValueError("games.json musi zawierać listę gier.")
+
+    return data
+
+
+def save_games(games):
+    temp_file = DATA_FILE.with_suffix(".tmp")
+
+    with temp_file.open("w", encoding="utf-8") as file:
+        json.dump(games, file, ensure_ascii=False, indent=4)
+
+    temp_file.replace(DATA_FILE)
+
+
+def fetch_page(url):
+    response = requests.get(
+        url,
+        headers=HEADERS,
+        timeout=TIMEOUT
+    )
+    response.raise_for_status()
+    response.encoding = response.apparent_encoding
+    return response.text
+
+
+def clean_text(html):
+    soup = BeautifulSoup(html, "html.parser")
+
+    for element in soup(
+        ["script", "style", "noscript", "svg"]
+    ):
+        element.decompose()
+
+    return re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
+
+
+def parse_number(value):
+    if not value:
+        return None
+
+    value = value.strip().replace("€", "").replace(" ", "")
+
+    if "," in value:
+        value = value.replace(".", "").replace(",", ".")
+    else:
+        value = value.replace(".", "")
+
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+def find_value(text, patterns):
+    for pattern in patterns:
+        match = re.search(
+            pattern,
+            text,
+            flags=re.IGNORECASE
+        )
+
+        if match:
+            return parse_number(match.group(1))
+
+    return None
+
+
+def extract_data(html):
+    text = clean_text(html)
+
+    data = {}
+
+    # Cena losu
+    data["price_eur"] = find_value(text, [
+        r"(?:Preis|Lospreis)\s*:?\s*([\d.,]+)\s*€"
+    ])
+
+    # Główna nagroda
+    data["top_prize_eur"] = find_value(text, [
+        r"(?:Hauptgewinn|Hauptpreis)\s*:?\s*([\d.,]+)\s*€"
+    ])
+
+    # Wielkość serii
+    data["series_size"] = find_value(text, [
+        r"(?:Losanzahl|Auflage|Anzahl der Lose)\s*:?\s*([\d.]+)"
+    ])
+
+    # Ogólna szansa na wygraną
+    odds_match = re.search(
+        r"(?:Gewinnchance|Gewinnwahrscheinlichkeit)"
+        r".{0,80}?1\s*:\s*([\d.,]+)",
+        text,
+        flags=re.IGNORECASE
+    )
+
+    if odds_match:
+        data["general_odds"] = parse_number(
+            odds_match.group(1)
+        )
+
+    # Szansa na główną nagrodę
+    top_match = re.search(
+        r"(?:Hauptgewinn|Hauptpreis)"
+        r".{0,100}?1\s*:\s*([\d.]+)",
+        text,
+        flags=re.IGNORECASE
+    )
+
+    if top_match:
+        data["top_prize_odds"] = parse_number(
+            top_match.group(1)
+        )
+
+    return data
+
+
+def update_game(game):
+    url = game.get("source_url")
+
+    if not url:
+        logging.warning(
+            "Brak source_url dla gry: %s",
+            game.get("name", "Nieznana")
+        )
+        return False
+
+    try:
+        html = fetch_page(url)
+        new_data = extract_data(html)
+
+        updated = []
+
+        field_map = {
+            "price_eur": "price_eur",
+            "top_prize_eur": "top_prize_eur",
+            "series_size": "series_size",
+            "general_odds": "general_odds",
+            "top_prize_odds": "top_prize_odds"
+        }
+
+        for source_key, target_key in field_map.items():
+            value = new_data.get(source_key)
+
+            if value is not None:
+                old_value = game.get(target_key)
+
+                if old_value != value:
+                    game[target_key] = value
+                    updated.append(target_key)
+
+        game["last_checked"] = datetime.now(
+            ZoneInfo("Europe/Berlin")
+        ).isoformat(timespec="seconds")
+
+        if updated:
+            game["status"] = (
+                "Zaktualizowano: " + ", ".join(updated)
+            )
+        else:
+            game["status"] = (
+                "Strona sprawdzona; brak jednoznacznych zmian"
+            )
+
+        logging.info(
+            "%s | %s",
+            game.get("name"),
+            game["status"]
+        )
+
+        return True
+
+    except Exception as error:
+        logging.exception(
+            "Błąd aktualizacji %s: %s",
+            game.get("name", "Nieznana"),
+            error
+        )
+
+        game["status"] = (
+            "Błąd aktualizacji – zachowano poprzednie dane"
+        )
+
+        return False
+
 
 def main():
-    games=json.loads(DATA_FILE.read_text(encoding="utf-8"))
-    for game in games:
-        url=game.get("source_url")
-        if not url:
-            game["status"]="Brak adresu oficjalnej strony — bez aktualizacji"
-            continue
-        try:
-            text=read_page(url)
-            # Update only when a clear labelled value is found.
-            price=find_number(r"Preis\s*:?\s*(\d+(?:[.,]\d+)?)\s*€", text)
-            top=find_number(r"Spitzengewinn\s*:?\s*(\d+(?:[.,.]\d+)?)\s*€", text)
-            general=find_number(r"Gewinnchance[^0-9]{0,40}1\s*:\s*([\d.]+)", text)
-            if price is not None: game["price"]=price
-            if top is not None: game["top_prize"]=top
-            if general is not None: game["general_odds"]=general
-            # EV is refreshed only from the verified stored prize plan and series.
-            if game.get("series") and game.get("prizes") and game.get("price") is not None:
-                gross=sum(int(count)*float(amount) for count,amount in game["prizes"])/game["series"]
-                game["ev_net"]=round(gross-game["price"], 4)
-            game["status"]="Pobrano stronę; zaktualizowano tylko jednoznacznie rozpoznane pola"
-            game["last_checked"]=datetime.now(ZoneInfo("Europe/Berlin")).isoformat(timespec="seconds")
-            log(f"OK {game['name']}")
-        except Exception as exc:
-            game["status"]=f"Błąd pobierania; zachowano poprzednie dane ({type(exc).__name__})"
-            log(f"ERROR {game['name']}: {exc}")
-    DATA_FILE.write_text(json.dumps(games,ensure_ascii=False,indent=2),encoding="utf-8")
-    log("Zapisano games.json")
+    logging.info("Rozpoczęcie aktualizacji Lotto Bot")
 
-if __name__=="__main__": main()
+    games = load_games()
+
+    success = 0
+
+    for game in games:
+        if update_game(game):
+            success += 1
+
+    save_games(games)
+
+    logging.info(
+        "Koniec aktualizacji: %s/%s gier sprawdzonych",
+        success,
+        len(games)
+    )
+
+    print(
+        f"Zakończono. Sprawdzono {success} z {len(games)} gier."
+    )
+
+
+if __name__ == "__main__":
+    main()
