@@ -126,8 +126,10 @@ def extract_parameters(html):
     series = None
     for pattern in [
         r"\bAuflagenhöhe\s+(?:von|:)?\s*([\d.,]+)\s*(Mio\.?|Millionen?)\s+Losen\b",
+        r"\bAuflagenhöhe\s+(?:von\s+)?([\d.]+)\s+Losen\b",
         r"\b(?:Losanzahl|Anzahl\s+der\s+Lose|Auflage)\s*:?\s*([\d.]+)\b",
     ]:
+
         m = re.search(pattern, text, re.I)
         if m:
             n = number(m.group(1))
@@ -155,7 +157,7 @@ def extract_prizes(html, expected_top, expected_series):
                 continue
             a = cells[0].get_text(" ", strip=True)
             b = cells[1].get_text(" ", strip=True)
-            cm = re.search(r"([\d.]+)\s*x\b", a, re.I)
+            cm = re.search(r"([\d.]+)\s*[x×]\s*", a, re.I)
             pm = re.search(r"([\d.,]+)\s*€", b, re.I)
             if cm and pm:
                 count, prize = number(cm.group(1)), number(pm.group(1))
