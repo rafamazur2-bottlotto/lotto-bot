@@ -487,5 +487,51 @@ if history:
             st.line_chart(chart_pivot)
     else:
             st.info("Brak danych do narysowania wykresu EV netto.")
+        
+        # Historia oficjalnej szansy na dowolna wygrana
+        st.divider()
+        st.subheader("🎯 Historia oficjalnej szansy na wygraną")
+
+        odds_chart_rows = []
+
+        for item in selected_history:
+            denominator = item.get("general_odds")
+            timestamp = item.get("timestamp")
+
+            if denominator is not None and timestamp:
+                try:
+                    denominator = float(denominator)
+
+                    if denominator > 0:
+                        odds_chart_rows.append({
+                            "Data": pd.to_datetime(timestamp),
+                            "Zdrapka": item.get("game", "Nieznana"),
+                            "Szansa na wygraną (%)": 100 / denominator
+                        })
+                except (ValueError, TypeError):
+                    continue
+
+        if odds_chart_rows:
+            odds_df = pd.DataFrame(odds_chart_rows)
+            odds_df = odds_df.sort_values("Data")
+
+            odds_pivot = odds_df.pivot_table(
+                index="Data",
+                columns="Zdrapka",
+                values="Szansa na wygraną (%)",
+                aggfunc="last"
+            )
+
+            st.line_chart(odds_pivot)
+
+            st.caption(
+                "Wykres przedstawia oficjalną ogólną szansę WestLotto "
+                "na dowolną wygraną. Wyższy procent oznacza większą szansę."
+            )
+        else:
+            st.info(
+                "Brak danych historycznych o oficjalnej szansie na wygraną."
+            )
+
 else:
         st.info("Historia pojawi się po pierwszej udanej weryfikacji tabeli nagród.")
