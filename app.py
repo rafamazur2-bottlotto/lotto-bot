@@ -455,9 +455,10 @@ if history:
             "EV netto": money(item.get("ev_net")),
             "Status EV": item.get("ev_status", "Brak danych"),
         })
-    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True)
+
         # Wykres historii EV netto
-    st.subheader("📈 Historia EV netto")
+        st.subheader("📈 Historia EV netto")
 
         chart_rows = []
 
@@ -486,5 +487,5 @@ if history:
             st.line_chart(chart_pivot)
         else:
             st.info("Brak danych do narysowania wykresu EV netto.")
-else:
-    st.info("Historia pojawi się po pierwszej udanej weryfikacji tabeli nagród lub wykryciu zmiany. Nie ma danych historycznych sprzed wersji V3.")
+    else:
+        st.info("Historia pojawi się po pierwszej udanej weryfikacji tabeli nagród.")
