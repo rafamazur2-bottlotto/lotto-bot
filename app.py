@@ -457,7 +457,7 @@ if history:
         })
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
         # Wykres historii EV netto
-        st.subheader("📈 Historia EV netto")
+    st.subheader("📈 Historia EV netto")
 
         chart_rows = []
 
