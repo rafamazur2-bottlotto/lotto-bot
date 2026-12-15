@@ -36,7 +36,7 @@
             ]
         ],
         "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-15T08:52:58+01:00",
+        "last_checked": "2026-12-15T09:31:55+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -46,12 +46,12 @@
         ],
         "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "ddebe49312dcaf2bed1f44362a44c6329f954863c8e8bc7d49d8b2e56e2daf3b",
-        "last_successful_check": "2026-12-15T08:52:58+01:00",
-        "prize_table_last_verified": "2026-12-15T08:52:58+01:00",
+        "last_page_sha256": "e873b22555970dd384dfb92291d9503cbf292d8d3de7ebea068868fdef54af2f",
+        "last_successful_check": "2026-12-15T09:31:55+01:00",
+        "prize_table_last_verified": "2026-12-15T09:31:55+01:00",
         "prize_table_sha256": "7d428b6c7f116a8295a132d8c8315cd0bdd33c6b4bb5f74adc9d4a574518a172",
         "ev_gross": 0.48,
-        "ev_calculated_at": "2026-12-15T08:52:58+01:00",
+        "ev_calculated_at": "2026-12-15T09:31:55+01:00",
         "ev_status": "Zweryfikowana tabela nagród; EV przeliczone",
         "history_initialized": true
     },
@@ -96,7 +96,7 @@
             ]
         ],
         "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-15T08:52:59+01:00",
+        "last_checked": "2026-12-15T09:31:56+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -106,12 +106,12 @@
         ],
         "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "ebaf24fbb8f1051c5201a70ef718ebea18d79fbf926d135f5d0a3e369ff04782",
-        "last_successful_check": "2026-12-15T08:52:59+01:00",
-        "prize_table_last_verified": "2026-12-15T08:52:59+01:00",
+        "last_page_sha256": "d0bab9089030d4f734686154b25c5dbfbe0ef6235e9278c49b1aac93a89a905b",
+        "last_successful_check": "2026-12-15T09:31:56+01:00",
+        "prize_table_last_verified": "2026-12-15T09:31:56+01:00",
         "prize_table_sha256": "c750b742a32eebdf32814d5e874ca87320feb2bfe06ac4a3cb3bef53c4823cb6",
         "ev_gross": 0.48,
-        "ev_calculated_at": "2026-12-15T08:52:59+01:00",
+        "ev_calculated_at": "2026-12-15T09:31:56+01:00",
         "ev_status": "Zweryfikowana tabela nagród; EV przeliczone",
         "history_initialized": true
     },
@@ -147,8 +147,8 @@
                 10.0
             ]
         ],
-        "status": "Odczytano dane; zmieniono: general_odds, top_odds",
-        "last_checked": "2026-12-15T08:53:00+01:00",
+        "status": "Strona pobrana; odczytano 4 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-15T09:31:57+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -158,17 +158,14 @@
         "last_check_fields_missing": [
             "series"
         ],
-        "last_changed_fields": [
-            "general_odds",
-            "top_odds"
-        ],
+        "last_changed_fields": [],
         "ev_status": "Zweryfikowana tabela nagród; EV przeliczone",
-        "last_page_sha256": "489884b1c2401b310a911b089aa1d89d288f4ac00ce36860e17d2403cd05e6ff",
-        "last_successful_check": "2026-12-15T08:53:00+01:00",
-        "prize_table_last_verified": "2026-12-15T08:53:00+01:00",
+        "last_page_sha256": "9c8038936d379a0225f916c7a1b8d69d2348ab2614c1d9793f137e3696b27062",
+        "last_successful_check": "2026-12-15T09:31:57+01:00",
+        "prize_table_last_verified": "2026-12-15T09:31:57+01:00",
         "prize_table_sha256": "9ada7b2d5769f8a320c0fb8c65d3fc4d44e6762e4061e9c9dddc73b00e8337c0",
         "ev_gross": 6.0,
-        "ev_calculated_at": "2026-12-15T08:53:00+01:00",
+        "ev_calculated_at": "2026-12-15T09:31:57+01:00",
         "history_initialized": true
     }
 ]
