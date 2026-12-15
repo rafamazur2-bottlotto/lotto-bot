@@ -154,37 +154,98 @@ for game in games:
 # ----------------------------
 
 st.divider()
-st.header("📊 Trzy niezależne rankingi")
-
 st.subheader("1. 🎯 Największa szansa na dowolną wygraną")
+
 st.caption(
-    "Ranking opiera się na oficjalnej ogólnej szansie 1:N. "
-    "Im mniejszy mianownik N, tym większa szansa. "
-    "Wygrana może oznaczać również sam zwrot ceny losu."
+    "Ranking wykorzystuje oficjalną ogólną szansę WestLotto 1:N. "
+    "Im mniejszy mianownik N, tym większe prawdopodobieństwo wygranej. "
+    "Wygrana może oznaczać również zwrot ceny losu."
 )
 
 any_win_rows = []
+
 for game in games:
-    denominator = game.get("general_odds")
-    probability = win_probability_percent(denominator)
-    if probability is not None:
+    denominator = win_probability_percent(game.get("general_odds"))
+
+    if denominator is not None:
         any_win_rows.append({
-            "Zdrapka": game["name"],
-            "Oficjalna szansa": odds(denominator),
-            "Szansa (%)": probability,
+            "Zdrapka": game.get("name", "Nieznana"),
+            "Oficjalna szansa": odds(game.get("general_odds")),
+            "Szansa (%)": denominator,
+            "Ostatnia kontrola": (
+                game.get("last_successful_check") or "Brak danych"
+            ),
+        })
+    else:
+        any_win_rows.append({
+            "Zdrapka": game.get("name", "Nieznana"),
+            "Oficjalna szansa": "Brak danych",
+            "Szansa (%)": None,
+            "Ostatnia kontrola": (
+                game.get("last_successful_check") or "Brak danych"
+            ),
         })
 
-if any_win_rows:
-    any_win_df = pd.DataFrame(any_win_rows).sort_values(
-        "Szansa (%)", ascending=False, kind="stable"
-    ).reset_index(drop=True)
-    any_win_df.insert(0, "Miejsce", range(1, len(any_win_df) + 1))
-    any_win_df["Szansa (%)"] = any_win_df["Szansa (%)"].map(
-        lambda x: f"{x:.4f}%".replace(".", ",")
+# Najpierw gry z potwierdzoną wartością, od najlepszej
+any_win_rows.sort(
+    key=lambda x: (
+        x["Szansa (%)"] is None,
+        -(x["Szansa (%)"] or 0)
     )
-    st.dataframe(any_win_df, hide_index=True, use_container_width=True)
+)
+
+# Lider rankingu
+known_games = [
+    game for game in any_win_rows
+    if game["Szansa (%)"] is not None
+]
+
+if known_games:
+    leader = known_games[0]
+
+    st.success(
+        f"🏆 AKTUALNY LIDER: {leader['Zdrapka']} — "
+        f"{leader['Szansa (%)']:.4f}% szansy na dowolną wygraną "
+        f"({leader['Oficjalna szansa']})"
+    )
+
+    st.metric(
+        "Największa potwierdzona szansa",
+        f"{leader['Szansa (%)']:.4f}%".replace(".", ","),
+        leader["Zdrapka"],
+    )
+
+    display_rows = []
+
+    for position, game in enumerate(any_win_rows, start=1):
+        display_rows.append({
+            "Miejsce": position if game["Szansa (%)"] is not None else "—",
+            "Zdrapka": game["Zdrapka"],
+            "Oficjalna szansa": game["Oficjalna szansa"],
+            "Szansa (%)": (
+                f"{game['Szansa (%)']:.4f}%".replace(".", ",")
+                if game["Szansa (%)"] is not None
+                else "Brak danych"
+            ),
+            "Ostatnia kontrola": game["Ostatnia kontrola"],
+        })
+
+    st.dataframe(
+        pd.DataFrame(display_rows),
+        hide_index=True,
+        use_container_width=True,
+    )
+
 else:
-    st.warning("Brak zweryfikowanych danych do tego rankingu.")
+    st.warning(
+        "Brak potwierdzonych danych WestLotto. "
+        "Nie można ustalić lidera rankingu."
+    )
+
+st.caption(
+    "Ważne: ranking pokazuje prawdopodobieństwo wynikające z oficjalnych "
+    "danych gry, a nie prognozę wyniku kolejnego losu."
+)
 
 # ----------------------------
 # Ranking 2: zysk netto
