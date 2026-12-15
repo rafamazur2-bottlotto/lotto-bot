@@ -1,0 +1,24 @@
+LOTTO BOT GERMANY — AKTUALIZACJA V3
+
+W GitHub zastąp dokładnie te 3 pliki:
+1) updater.py
+2) app.py
+3) .github/workflows/daily-update.yml
+
+Nie zmieniaj data/games.json, requirements.txt ani listy zdrapek.
+Plik data/history.jsonl utworzy się automatycznie po pierwszej udanej
+weryfikacji tabeli lub wykryciu zmiany.
+
+Po wgraniu:
+1) GitHub > Actions > Lotto Bot - Daily Update
+2) Run workflow
+3) Poczekaj na zielony status i sprawdź log kroku Uruchom aktualizator
+4) Odśwież dashboard Streamlit
+
+EV netto = suma wypłat z pełnej tabeli / seria - cena losu.
+Tabela jest akceptowana tylko po rozpoznaniu co najmniej dwóch wierszy,
+zgodności najwyższej nagrody i kontroli liczby pozycji względem serii.
+Szansa na zysk netto pozostaje "Brak danych" — nie jest zgadywana.
+Mega 1000 ma pusty source_url i pozostanie niezweryfikowana.
+Historia zaczyna się od uruchomienia wersji V3; nie odtwarza zmian wstecz.
+Bot nie kupuje losów.

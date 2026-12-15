@@ -288,3 +288,48 @@ st.warning(
     "Loteria nie jest inwestycją. Nie istnieje dzień ani godzina zakupu, "
     "które zwiększają prawdopodobieństwo wygranej."
 )
+
+
+# ----------------------------
+# Historia zmian
+# ----------------------------
+st.divider()
+st.subheader("🕘 Historia zmian tabel nagród i parametrów")
+HISTORY_FILE = BASE / "data" / "history.jsonl"
+
+
+def load_history():
+    if not HISTORY_FILE.exists():
+        return []
+    result = []
+    with HISTORY_FILE.open("r", encoding="utf-8") as file:
+        for line in file:
+            try:
+                if line.strip():
+                    result.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return result
+
+
+history = load_history()
+if history:
+    game_names = ["Wszystkie"] + [g.get("name", "Nieznana") for g in games]
+    selected = st.selectbox("Filtruj historię według zdrapki", game_names)
+    selected_history = [
+        item for item in history
+        if selected == "Wszystkie" or item.get("game") == selected
+    ]
+    rows = []
+    for item in reversed(selected_history):
+        rows.append({
+            "Data": item.get("timestamp", "Brak daty"),
+            "Zdrapka": item.get("game", "Nieznana"),
+            "Zdarzenie": "Zmiana danych" if item.get("event") == "data_change" else "Weryfikacja tabeli",
+            "Zmienione pola": ", ".join(item.get("changed_fields", [])) or "—",
+            "EV netto": money(item.get("ev_net")),
+            "Status EV": item.get("ev_status", "Brak danych"),
+        })
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+else:
+    st.info("Historia pojawi się po pierwszej udanej weryfikacji tabeli nagród lub wykryciu zmiany. Nie ma danych historycznych sprzed wersji V3.")
