@@ -455,25 +455,25 @@ if history:
             "EV netto": money(item.get("ev_net")),
             "Status EV": item.get("ev_status", "Brak danych"),
         })
-            st.dataframe(pd.DataFrame(rows), hide_index=True)
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
 
-        # Wykres historii EV netto
-        st.subheader("📈 Historia EV netto")
+    # Wykres historii EV netto
+    st.subheader("📈 Historia EV netto")
 
-        chart_rows = []
+    chart_rows = []
 
-        for item in selected_history:
+    for item in selected_history:
             value = item.get("ev_net")
             timestamp = item.get("timestamp")
 
-            if value is not None and timestamp:
+    if value is not None and timestamp:
                 chart_rows.append({
                     "Data": pd.to_datetime(timestamp),
                     "Zdrapka": item.get("game", "Nieznana"),
                     "EV netto (€)": float(value)
                 })
 
-        if chart_rows:
+            if chart_rows:
             chart_df = pd.DataFrame(chart_rows)
             chart_df = chart_df.sort_values("Data")
 
