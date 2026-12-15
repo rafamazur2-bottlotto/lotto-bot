@@ -41,3 +41,9 @@ jobs:
           else
             echo "Brak zmian w danych."
           fi
+      - name: Pobierz Telegram Chat ID
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates" > telegram_response.json
+          python -c "import json; d=json.load(open('telegram_response.json')); print('\n'.join(str(m.get('message',{}).get('chat',{}).get('id')) for m in d.get('result',[]) if m.get('message')))"
