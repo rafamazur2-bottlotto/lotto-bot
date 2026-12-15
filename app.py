@@ -511,28 +511,29 @@ if history:
                 except (ValueError, TypeError):
                     continue
 
+    
     if odds_chart_rows:
-        odds_df = pd.DataFrame(odds_chart_rows)
-        odds_df = odds_df.sort_values("Data")
+            odds_df = pd.DataFrame(odds_chart_rows)
+            odds_df = odds_df.sort_values("Data")
 
-        odds_pivot = odds_df.pivot_table(
-             index="Data",
-             columns="Zdrapka",
-             values="Szansa na wygraną (%)",
-            aggfunc="last"
-        )
+            odds_pivot = odds_df.pivot_table(
+                index="Data",
+                columns="Zdrapka",
+                values="Szansa na wygraną (%)",
+                aggfunc="last"
+            )
 
-        st.line_chart(odds_pivot)
+            st.line_chart(odds_pivot)
 
-        st.caption(
-            "Wykres przedstawia oficjalną ogólną szansę "
-            "na dowolną wygraną. Wyższy procent oznacza "
-            "większe prawdopodobieństwo wygranej."
-         )
-     else:
-        st.info(
-             "Brak danych historycznych o oficjalnej "
-            "szansie na dowolną wygraną."
-        )
+            st.caption(
+                "Wykres przedstawia oficjalną ogólną szansę "
+                "na dowolną wygraną. Wyższy procent oznacza "
+                "większe prawdopodobieństwo wygranej."
+            )
+    else:
+            st.info(
+                "Brak danych historycznych o oficjalnej "
+                "szansie na dowolną wygraną."
+            )
 else:
-        st.info("Historia pojawi się po pierwszej udanej weryfikacji tabeli nagród.")
+        st.info("Historia pojawi się po pierwszej aktualizacji danych.")
