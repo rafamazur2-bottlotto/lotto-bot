@@ -12,31 +12,31 @@
         "prizes": [
             [
                 2,
-                10000
+                10000.0
             ],
             [
                 20,
-                100
+                100.0
             ],
             [
                 200,
-                10
+                10.0
             ],
             [
                 12200,
-                5
+                5.0
             ],
             [
                 51500,
-                2
+                2.0
             ],
             [
                 292000,
-                1
+                1.0
             ]
         ],
         "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-14T23:31:36+01:00",
+        "last_checked": "2026-12-15T08:12:49+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -46,8 +46,14 @@
         ],
         "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "fc6574fe8414e5b21c3ef103cde3307aa77d11505d348ba74eb271bbe0c8995d",
-        "last_successful_check": "2026-12-14T23:31:36+01:00"
+        "last_page_sha256": "fe9f0b3e61c1c14a4a39fe03afffb8b63be85922a59924cc366158c1d8283d1f",
+        "last_successful_check": "2026-12-15T08:12:49+01:00",
+        "prize_table_last_verified": "2026-12-15T08:12:49+01:00",
+        "prize_table_sha256": "7d428b6c7f116a8295a132d8c8315cd0bdd33c6b4bb5f74adc9d4a574518a172",
+        "ev_gross": 0.48,
+        "ev_calculated_at": "2026-12-15T08:12:49+01:00",
+        "ev_status": "Zweryfikowana tabela nagród; EV przeliczone",
+        "history_initialized": true
     },
     {
         "name": "Wild Cash",
@@ -62,35 +68,35 @@
         "prizes": [
             [
                 4,
-                10000
+                10000.0
             ],
             [
                 400,
-                40
+                40.0
             ],
             [
                 4800,
-                20
+                20.0
             ],
             [
                 15000,
-                10
+                10.0
             ],
             [
                 50000,
-                4
+                4.0
             ],
             [
                 176000,
-                2
+                2.0
             ],
             [
                 490000,
-                1
+                1.0
             ]
         ],
         "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-14T23:31:37+01:00",
+        "last_checked": "2026-12-15T08:12:51+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -100,8 +106,14 @@
         ],
         "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "e11359778f67f0666f8c039fcb515703ccd09d6ed57b3b9a66750e3ebb4fe6ac",
-        "last_successful_check": "2026-12-14T23:31:37+01:00"
+        "last_page_sha256": "f447ebea08ca65e6998af958323d76788290663cdbf9a45d4919f78b894a86cc",
+        "last_successful_check": "2026-12-15T08:12:51+01:00",
+        "prize_table_last_verified": "2026-12-15T08:12:51+01:00",
+        "prize_table_sha256": "c750b742a32eebdf32814d5e874ca87320feb2bfe06ac4a3cb3bef53c4823cb6",
+        "ev_gross": 0.48,
+        "ev_calculated_at": "2026-12-15T08:12:51+01:00",
+        "ev_status": "Zweryfikowana tabela nagród; EV przeliczone",
+        "history_initialized": true
     },
     {
         "name": "Mega 1000",
@@ -136,7 +148,7 @@
             ]
         ],
         "status": "Brak adresu źródła; danych nie zmieniono",
-        "last_checked": "2026-12-14T23:31:38+01:00",
+        "last_checked": "2026-12-15T08:12:52+01:00",
         "last_check_fields_found": [],
         "last_check_fields_missing": [
             "price",
@@ -145,6 +157,7 @@
             "general_odds",
             "top_odds"
         ],
-        "last_changed_fields": []
+        "last_changed_fields": [],
+        "ev_status": "Brak źródła; EV niezweryfikowane"
     }
 ]
