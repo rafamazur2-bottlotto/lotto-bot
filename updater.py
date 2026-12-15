@@ -237,43 +237,88 @@ def update_game(game):
         game["last_page_sha256"] = hashlib.sha256(html.encode("utf-8")).hexdigest()
         game["last_successful_check"] = checked
 
-        prizes, error = extract_prizes(html, game.get("top_prize"), game.get("series"))
+        
+        prizes, error = extract_prizes(
+            html,
+            params.get("top_prize"),
+            params.get("series")
+        )
+
         prizes_changed = False
+
         if prizes is not None:
             prizes_changed = game.get("prizes") != prizes
             game["prizes"] = prizes
-            net_odds = calculate_net_profit_odds(
-                prizes,
-                game.get("series"),
-                game.get("price")
+
+            # Szansa na zysk netto pozostaje niepotwierdzona.
+            old_net_odds = game.get("net_profit_chance")
+            game["net_profit_chance"] = None
+
+            if old_net_odds is not None:
+                changed.append("net_profit_chance")
+
+            # EV liczymy tylko z danych potwierdzonych podczas tej aktualizacji.
+            required_fields = {"price", "series", "top_prize"}
+
+            if required_fields.issubset(set(found)):
+                game["prize_table_last_verified"] = checked
+                game["prize_table_sha256"] = hashlib.sha256(
+                    json.dumps(prizes, sort_keys=True).encode()
+                ).hexdigest()
+
+                gross, net = calculate_ev(
+                    prizes,
+                    params.get("series"),
+                    params.get("price")
+                )
+
+                if net is not None:
+                    old_net = game.get("ev_net")
+                    game["ev_gross"] = gross
+                    game["ev_net"] = net
+                    game["ev_calculated_at"] = checked
+                    game["ev_status"] = (
+                        "EV przeliczone z aktualnie potwierdzonych danych"
+                    )
+
+                    if old_net != net:
+                        changed.append("ev_net")
+                else:
+                    game["ev_gross"] = None
+                    game["ev_net"] = None
+                    game["ev_status"] = "Brak danych do obliczenia EV"
+
+            else:
+                old_net = game.get("ev_net")
+                game["ev_gross"] = None
+                game["ev_net"] = None
+                game["ev_status"] = (
+                    "Brak świeżo potwierdzonej ceny, serii lub głównej nagrody"
+                )
+
+                if old_net is not None:
+                    changed.append("ev_net")
+
+            if prizes_changed:
+                changed.append("prizes")
+
+        else:
+            old_net = game.get("ev_net")
+            game["ev_gross"] = None
+            game["ev_net"] = None
+            game["net_profit_chance"] = None
+            game["ev_status"] = (
+                "Tabela nagród niezweryfikowana: " +
+                (error or "brak danych")
             )
 
-            old_net_odds = game.get("net_profit_chance")
-            game["net_profit_chance"] = net_odds
+            if old_net is not None:
+                changed.append("ev_net")
 
-            if old_net_odds != net_odds:
-                changed.append("net_profit_chance")
-            game["prize_table_last_verified"] = checked
-            game["prize_table_sha256"] = hashlib.sha256(
-                json.dumps(prizes, sort_keys=True).encode()
-            ).hexdigest()
-            gross, net = calculate_ev(prizes, game.get("series"), game.get("price"))
-            if net is not None:
-                old_net = game.get("ev_net")
-                game["ev_gross"] = gross
-                game["ev_net"] = net
-                game["ev_calculated_at"] = checked
-                game["ev_status"] = "Zweryfikowana tabela nagród; EV przeliczone"
-                if old_net != net:
-                    changed.append("ev_net")
-            else:
-                game["ev_status"] = "Tabela odczytana; brak danych do obliczenia EV"
-        else:
-            game["ev_status"] = "Tabela nagród niezweryfikowana: " + (error or "brak danych")
             log.warning("%s | %s", name, error)
 
-        if prizes_changed:
-            changed.append("prizes")
+
+
         changed = list(dict.fromkeys(changed))
         game["last_changed_fields"] = changed
         game["status"] = (
