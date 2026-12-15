@@ -165,28 +165,20 @@ st.caption(
 any_win_rows = []
 
 for game in games:
-    denominator = win_probability_percent(game.get("general_odds"))
+    denominator = game.get("general_odds")
+    probability = win_probability_percent(denominator)
 
-    if denominator is not None:
-        any_win_rows.append({
-            "Zdrapka": game.get("name", "Nieznana"),
-            "Oficjalna szansa": odds(game.get("general_odds")),
-            "Szansa (%)": denominator,
-            "Ostatnia kontrola": (
-                game.get("last_successful_check") or "Brak danych"
-            ),
-        })
-    else:
-        any_win_rows.append({
-            "Zdrapka": game.get("name", "Nieznana"),
-            "Oficjalna szansa": "Brak danych",
-            "Szansa (%)": None,
-            "Ostatnia kontrola": (
-                game.get("last_successful_check") or "Brak danych"
-            ),
-        })
+    any_win_rows.append({
+        "Zdrapka": game.get("name", "Nieznana"),
+        "Oficjalna szansa": odds(denominator),
+        "Szansa (%)": probability,
+        "Ostatnia kontrola": (
+            game.get("last_successful_check")
+            or "Brak kontroli"
+        ),
+    })
 
-# Najpierw gry z potwierdzoną wartością, od najlepszej
+# Najpierw gry z potwierdzoną szansą, potem brak danych
 any_win_rows.sort(
     key=lambda x: (
         x["Szansa (%)"] is None,
@@ -194,14 +186,13 @@ any_win_rows.sort(
     )
 )
 
-# Lider rankingu
-known_games = [
-    game for game in any_win_rows
-    if game["Szansa (%)"] is not None
+confirmed = [
+    row for row in any_win_rows
+    if row["Szansa (%)"] is not None
 ]
 
-if known_games:
-    leader = known_games[0]
+if confirmed:
+    leader = confirmed[0]
 
     st.success(
         f"🏆 AKTUALNY LIDER: {leader['Zdrapka']} — "
@@ -209,43 +200,62 @@ if known_games:
         f"({leader['Oficjalna szansa']})"
     )
 
-    st.metric(
+    c1, c2 = st.columns(2)
+
+    c1.metric(
         "Największa potwierdzona szansa",
-        f"{leader['Szansa (%)']:.4f}%".replace(".", ","),
-        leader["Zdrapka"],
+        f"{leader['Szansa (%)']:.4f}%"
     )
+
+    c2.metric(
+        "Lider rankingu",
+        leader["Zdrapka"]
+    )
+
+    if len(confirmed) >= 2:
+        difference = (
+            confirmed[0]["Szansa (%)"]
+            - confirmed[1]["Szansa (%)"]
+        )
+
+        st.info(
+            f"Przewaga lidera nad drugim miejscem: "
+            f"{difference:.4f} punktu procentowego."
+        )
 
     display_rows = []
 
-    for position, game in enumerate(any_win_rows, start=1):
+    for index, row in enumerate(any_win_rows, start=1):
         display_rows.append({
-            "Miejsce": position if game["Szansa (%)"] is not None else "—",
-            "Zdrapka": game["Zdrapka"],
-            "Oficjalna szansa": game["Oficjalna szansa"],
+            "Miejsce": (
+                index if row["Szansa (%)"] is not None else "—"
+            ),
+            "Zdrapka": row["Zdrapka"],
+            "Oficjalna szansa": row["Oficjalna szansa"],
             "Szansa (%)": (
-                f"{game['Szansa (%)']:.4f}%".replace(".", ",")
-                if game["Szansa (%)"] is not None
+                f"{row['Szansa (%)']:.4f}%".replace(".", ",")
+                if row["Szansa (%)"] is not None
                 else "Brak danych"
             ),
-            "Ostatnia kontrola": game["Ostatnia kontrola"],
+            "Ostatnia kontrola": row["Ostatnia kontrola"],
         })
 
     st.dataframe(
         pd.DataFrame(display_rows),
         hide_index=True,
-        use_container_width=True,
+        use_container_width=True
     )
 
 else:
     st.warning(
-        "Brak potwierdzonych danych WestLotto. "
-        "Nie można ustalić lidera rankingu."
+        "Brak potwierdzonych danych do rankingu szans na wygraną."
     )
 
 st.caption(
-    "Ważne: ranking pokazuje prawdopodobieństwo wynikające z oficjalnych "
-    "danych gry, a nie prognozę wyniku kolejnego losu."
+    "Ważne: ranking pokazuje prawdopodobieństwo wynikające z "
+    "oficjalnych danych gry, a nie prognozę wyniku kolejnego losu."
 )
+
 
 # ----------------------------
 # Ranking 2: zysk netto
