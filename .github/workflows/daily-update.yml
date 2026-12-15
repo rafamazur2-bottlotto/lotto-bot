@@ -48,3 +48,11 @@ jobs:
         run: |
           curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates" > telegram_response.json
           python -c "import json; d=json.load(open('telegram_response.json')); print('\n'.join(str(m.get('message',{}).get('chat',{}).get('id')) for m in d.get('result',[]) if m.get('message')))"
+      - name: Wyślij test Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=Test: Lotto Bot jest połączony z Telegramem!"
