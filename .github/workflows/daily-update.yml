@@ -37,6 +37,7 @@ jobs:
           if [ -f data/history.jsonl ]; then git add data/history.jsonl; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update Lotto data and prize history"
+            git pull --rebase origin main
             git push
           else
             echo "Brak zmian w danych."
