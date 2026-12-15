@@ -167,5 +167,78 @@
         "ev_gross": null,
         "ev_calculated_at": "2026-12-15T11:10:38+01:00",
         "history_initialized": true
-    }
+    },
+    {
+    "name": "Meeres-Schätze",
+    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/meeres-schaetze-2025/meeres-schaetze-2025.html",
+    "price": 5.0,
+    "top_prize": 30000,
+    "general_odds": 3.65,
+    "top_odds": 500040,
+    "series": 1000080,
+    "net_profit_chance": null,
+    "ev_net": null,
+    "ev_gross": null,
+    "prizes": [
+      [2, 30000.0],
+      [200, 300.0],
+      [1000, 100.0],
+      [2000, 60.0],
+      [10000, 30.0],
+      [30900, 15.0],
+      [99672, 10.0],
+      [130000, 5.0]
+    ],
+    "status": "Oczekuje na pierwszą aktualizację",
+    "last_checked": null
+  },
+  {
+    "name": "Premium 7",
+    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/premium-7-2026/premium-7-2026.html",
+    "price": 10.0,
+    "top_prize": 500000,
+    "general_odds": 3.34,
+    "top_odds": 1500000,
+    "series": 3000000,
+    "net_profit_chance": null,
+    "ev_net": null,
+    "ev_gross": null,
+    "prizes": [
+      [2, 500000.0],
+      [4, 25000.0],
+      [40, 1000.0],
+      [5480, 200.0],
+      [22500, 100.0],
+      [48100, 50.0],
+      [290100, 20.0],
+      [530700, 10.0]
+    ],
+    "status": "Oczekuje na pierwszą aktualizację",
+    "last_checked": null
+  },
+  {
+    "name": "Pink Saphir",
+    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/pink-saphir-2026/pink-saphir-2026.html",
+    "price": 10.0,
+    "top_prize": 250000,
+    "general_odds": 3.54,
+    "top_odds": 600000,
+    "series": 1200000,
+    "net_profit_chance": null,
+    "ev_net": null,
+    "ev_gross": null,
+    "prizes": [
+      [2, 250000.0],
+      [10, 2000.0],
+      [120, 500.0],
+      [1200, 250.0],
+      [10000, 100.0],
+      [28000, 40.0],
+      [120000, 20.0],
+      [180000, 10.0]
+    ],
+    "status": "Oczekuje na pierwszą aktualizację",
+    "last_checked": null
+  }
+
 ]
