@@ -511,7 +511,7 @@ if history:
                 except (ValueError, TypeError):
                     continue
 
-        if odds_chart_rows:
+    if odds_chart_rows:
         odds_df = pd.DataFrame(odds_chart_rows)
         odds_df = odds_df.sort_values("Data")
 
