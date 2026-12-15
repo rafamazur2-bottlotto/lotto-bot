@@ -488,13 +488,13 @@ if history:
     else:
             st.info("Brak danych do narysowania wykresu EV netto.")
         
-        # Historia oficjalnej szansy na dowolna wygrana
-        st.divider()
-        st.subheader("🎯 Historia oficjalnej szansy na wygraną")
+    # Historia oficjalnej szansy na dowolna wygrana
+    st.divider()
+    st.subheader("🎯 Historia oficjalnej szansy na wygraną")
 
-        odds_chart_rows = []
+    odds_chart_rows = []
 
-        for item in selected_history:
+    for item in selected_history:
             denominator = item.get("general_odds")
             timestamp = item.get("timestamp")
 
