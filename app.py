@@ -257,41 +257,90 @@ st.caption(
 )
 
 
+
 # ----------------------------
 # Ranking 2: zysk netto
 # ----------------------------
 
 st.divider()
 st.subheader("2. 💶 Największa szansa na zysk netto")
+
 st.caption(
     "Zysk netto oznacza nagrodę większą niż cena losu. "
-    "Nie utożsamiamy go z ogólną szansą na wygraną. "
-    "Nie wyliczamy go z samej liczby pozycji w planie nagród, "
-    "jeśli nie znamy metodologii liczenia unikalnych losów."
+    "Pokazujemy wyłącznie potwierdzone lub obliczalne wartości. "
+    "Brak danych nie jest zastępowany szacunkiem."
 )
 
 net_rows = []
-for game in games:
-    probability = win_probability_percent(game.get("net_profit_chance"))
-    if probability is not None:
-        net_rows.append({
-            "Zdrapka": game["name"],
-            "Szansa na zysk netto": f"{probability:.4f}%".replace(".", ","),
-            "_sort": probability,
-        })
 
-if net_rows:
-    net_df = pd.DataFrame(net_rows).sort_values(
-        "_sort", ascending=False, kind="stable"
-    ).drop(columns=["_sort"]).reset_index(drop=True)
-    net_df.insert(0, "Miejsce", range(1, len(net_df) + 1))
-    st.dataframe(net_df, hide_index=True, use_container_width=True)
-else:
-    st.warning(
-        "Brak danych do rzetelnego rankingu zysku netto. "
-        "Dla obecnych zdrapek WestLotto parametr net_profit_chance "
-        "nie jest potwierdzony."
+for game in games:
+    denominator = game.get("net_profit_chance")
+    probability = win_probability_percent(denominator)
+
+    if probability is not None:
+        status = (
+            "Obliczono z planu nagród"
+            if game.get("name") == "Viel Glück"
+            else "Dane potwierdzone"
+        )
+    else:
+        status = "Brak danych"
+
+    net_rows.append({
+        "Zdrapka": game.get("name", "Nieznana"),
+        "Szansa na zysk netto": (
+            f"{probability:.4f}%".replace(".", ",")
+            if probability is not None
+            else "Brak danych"
+        ),
+        "Status": status,
+        "_sort": probability,
+    })
+
+net_rows.sort(
+    key=lambda x: (
+        x["_sort"] is None,
+        -(x["_sort"] or 0)
     )
+)
+
+confirmed_net = [
+    row for row in net_rows
+    if row["_sort"] is not None
+]
+
+if confirmed_net:
+    leader = confirmed_net[0]
+
+    st.success(
+        f"🏆 LIDER: {leader['Zdrapka']} — "
+        f"{leader['Szansa na zysk netto']} szansy na zysk netto"
+    )
+
+display_net = [
+    {
+        "Miejsce": (
+            i if row["_sort"] is not None else "—"
+        ),
+        "Zdrapka": row["Zdrapka"],
+        "Szansa na zysk netto": row["Szansa na zysk netto"],
+        "Status": row["Status"],
+    }
+    for i, row in enumerate(net_rows, start=1)
+]
+
+st.dataframe(
+    pd.DataFrame(display_net),
+    hide_index=True,
+    use_container_width=True
+)
+
+st.caption(
+    "Wielokrotne wygrane na jednym losie wymagają znajomości "
+    "łącznego rozkładu wypłat. Nie obliczamy ich przez proste "
+    "sumowanie liczby nagród."
+)
+
 
 # ----------------------------
 # Ranking 3: EV netto
