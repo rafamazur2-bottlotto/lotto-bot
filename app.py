@@ -262,29 +262,26 @@ st.caption(
 # Ranking 2: zysk netto
 # ----------------------------
 
+
 st.divider()
 st.subheader("2. 💶 Największa szansa na zysk netto")
 
 st.caption(
     "Zysk netto oznacza nagrodę większą niż cena losu. "
-    "Pokazujemy wyłącznie potwierdzone lub obliczalne wartości. "
-    "Brak danych nie jest zastępowany szacunkiem."
+    "Pokazujemy wyłącznie wartości z potwierdzonym źródłem. "
+    "Nie szacujemy prawdopodobieństwa na podstawie samej liczby nagród."
 )
 
 net_rows = []
 
 for game in games:
-    denominator = game.get("net_profit_chance")
-    probability = win_probability_percent(denominator)
+    probability = None
 
-    if probability is not None:
-        status = (
-            "Obliczono z planu nagród"
-            if game.get("name") == "Viel Glück"
-            else "Dane potwierdzone"
+    # Wartość pokazujemy tylko wtedy, gdy została jawnie zweryfikowana.
+    if game.get("net_profit_chance_verified") is True:
+        probability = win_probability_percent(
+            game.get("net_profit_chance")
         )
-    else:
-        status = "Brak danych"
 
     net_rows.append({
         "Zdrapka": game.get("name", "Nieznana"),
@@ -293,7 +290,6 @@ for game in games:
             if probability is not None
             else "Brak danych"
         ),
-        "Status": status,
         "_sort": probability,
     })
 
@@ -316,18 +312,25 @@ if confirmed_net:
         f"🏆 LIDER: {leader['Zdrapka']} — "
         f"{leader['Szansa na zysk netto']} szansy na zysk netto"
     )
+else:
+    st.warning(
+        "Brak potwierdzonych danych do wskazania lidera "
+        "rankingu zysku netto."
+    )
 
-display_net = [
-    {
-        "Miejsce": (
-            i if row["_sort"] is not None else "—"
-        ),
+display_net = []
+
+for i, row in enumerate(net_rows, start=1):
+    display_net.append({
+        "Miejsce": i if row["_sort"] is not None else "—",
         "Zdrapka": row["Zdrapka"],
         "Szansa na zysk netto": row["Szansa na zysk netto"],
-        "Status": row["Status"],
-    }
-    for i, row in enumerate(net_rows, start=1)
-]
+        "Status": (
+            "Potwierdzone dane"
+            if row["_sort"] is not None
+            else "Brak danych"
+        ),
+    })
 
 st.dataframe(
     pd.DataFrame(display_net),
@@ -340,6 +343,8 @@ st.caption(
     "łącznego rozkładu wypłat. Nie obliczamy ich przez proste "
     "sumowanie liczby nagród."
 )
+
+
 
 
 # ----------------------------
