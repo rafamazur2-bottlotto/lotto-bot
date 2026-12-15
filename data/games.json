@@ -36,7 +36,7 @@
             ]
         ],
         "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-15T13:34:57+01:00",
+        "last_checked": "2026-12-15T13:47:54+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -46,12 +46,12 @@
         ],
         "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "5ff6838f7f3142b4a43a20f939e78db7ea00483d706a7495e80e1db7f9f16143",
-        "last_successful_check": "2026-12-15T13:34:57+01:00",
-        "prize_table_last_verified": "2026-12-15T13:34:57+01:00",
+        "last_page_sha256": "ac46d190665f4d0982902bd598a1b781ff3a75d6e6ee339d828fac9856c74143",
+        "last_successful_check": "2026-12-15T13:47:54+01:00",
+        "prize_table_last_verified": "2026-12-15T13:47:54+01:00",
         "prize_table_sha256": "7d428b6c7f116a8295a132d8c8315cd0bdd33c6b4bb5f74adc9d4a574518a172",
         "ev_gross": 0.48,
-        "ev_calculated_at": "2026-12-15T13:34:57+01:00",
+        "ev_calculated_at": "2026-12-15T13:47:54+01:00",
         "ev_status": "EV przeliczone z aktualnie potwierdzonych danych",
         "history_initialized": true
     },
@@ -96,7 +96,7 @@
             ]
         ],
         "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-15T13:34:58+01:00",
+        "last_checked": "2026-12-15T13:47:54+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -106,12 +106,12 @@
         ],
         "last_check_fields_missing": [],
         "last_changed_fields": [],
-        "last_page_sha256": "ea57dc9d576af9a2bc79a2dbee33efc3e7d9ee738fd6ddba597bf402d0d44fe3",
-        "last_successful_check": "2026-12-15T13:34:58+01:00",
-        "prize_table_last_verified": "2026-12-15T13:34:58+01:00",
+        "last_page_sha256": "6e6a52dbcb1214424d7845be4834eacd29c96ecd9d0a6f6c4e6b147de4c16da8",
+        "last_successful_check": "2026-12-15T13:47:54+01:00",
+        "prize_table_last_verified": "2026-12-15T13:47:54+01:00",
         "prize_table_sha256": "c750b742a32eebdf32814d5e874ca87320feb2bfe06ac4a3cb3bef53c4823cb6",
         "ev_gross": 0.48,
-        "ev_calculated_at": "2026-12-15T13:34:58+01:00",
+        "ev_calculated_at": "2026-12-15T13:47:54+01:00",
         "ev_status": "EV przeliczone z aktualnie potwierdzonych danych",
         "history_initialized": true
     },
@@ -148,7 +148,7 @@
             ]
         ],
         "status": "Strona pobrana; odczytano 4 z 5 parametrów; brak zmian",
-        "last_checked": "2026-12-15T13:34:58+01:00",
+        "last_checked": "2026-12-15T13:47:55+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -160,8 +160,8 @@
         ],
         "last_changed_fields": [],
         "ev_status": "Brak świeżo potwierdzonej ceny, serii lub głównej nagrody",
-        "last_page_sha256": "0907357830881b3b6dd113221655d71c2830c6c52f2518e796c24ab2390becca",
-        "last_successful_check": "2026-12-15T13:34:58+01:00",
+        "last_page_sha256": "49713ed3123057464710a6a152f8fac680214ab9bb97aed0ae2e69825269afa0",
+        "last_successful_check": "2026-12-15T13:47:55+01:00",
         "prize_table_last_verified": "2026-12-15T11:10:38+01:00",
         "prize_table_sha256": "9ada7b2d5769f8a320c0fb8c65d3fc4d44e6762e4061e9c9dddc73b00e8337c0",
         "ev_gross": null,
@@ -169,76 +169,188 @@
         "history_initialized": true
     },
     {
-    "name": "Meeres-Schätze",
-    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/meeres-schaetze-2025/meeres-schaetze-2025.html",
-    "price": 5.0,
-    "top_prize": 30000,
-    "general_odds": 3.65,
-    "top_odds": 500040,
-    "series": 1000080,
-    "net_profit_chance": null,
-    "ev_net": null,
-    "ev_gross": null,
-    "prizes": [
-      [2, 30000.0],
-      [200, 300.0],
-      [1000, 100.0],
-      [2000, 60.0],
-      [10000, 30.0],
-      [30900, 15.0],
-      [99672, 10.0],
-      [130000, 5.0]
-    ],
-    "status": "Oczekuje na pierwszą aktualizację",
-    "last_checked": null
-  },
-  {
-    "name": "Premium 7",
-    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/premium-7-2026/premium-7-2026.html",
-    "price": 10.0,
-    "top_prize": 500000,
-    "general_odds": 3.34,
-    "top_odds": 1500000,
-    "series": 3000000,
-    "net_profit_chance": null,
-    "ev_net": null,
-    "ev_gross": null,
-    "prizes": [
-      [2, 500000.0],
-      [4, 25000.0],
-      [40, 1000.0],
-      [5480, 200.0],
-      [22500, 100.0],
-      [48100, 50.0],
-      [290100, 20.0],
-      [530700, 10.0]
-    ],
-    "status": "Oczekuje na pierwszą aktualizację",
-    "last_checked": null
-  },
-  {
-    "name": "Pink Saphir",
-    "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/pink-saphir-2026/pink-saphir-2026.html",
-    "price": 10.0,
-    "top_prize": 250000,
-    "general_odds": 3.54,
-    "top_odds": 600000,
-    "series": 1200000,
-    "net_profit_chance": null,
-    "ev_net": null,
-    "ev_gross": null,
-    "prizes": [
-      [2, 250000.0],
-      [10, 2000.0],
-      [120, 500.0],
-      [1200, 250.0],
-      [10000, 100.0],
-      [28000, 40.0],
-      [120000, 20.0],
-      [180000, 10.0]
-    ],
-    "status": "Oczekuje na pierwszą aktualizację",
-    "last_checked": null
-  }
-
+        "name": "Meeres-Schätze",
+        "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/meeres-schaetze-2025/meeres-schaetze-2025.html",
+        "price": 5.0,
+        "top_prize": 30000,
+        "general_odds": 3.65,
+        "top_odds": 500040,
+        "series": 1000080,
+        "net_profit_chance": null,
+        "ev_net": null,
+        "ev_gross": null,
+        "prizes": [
+            [
+                2,
+                30000.0
+            ],
+            [
+                200,
+                300.0
+            ],
+            [
+                1000,
+                100.0
+            ],
+            [
+                2000,
+                60.0
+            ],
+            [
+                10000,
+                30.0
+            ],
+            [
+                30900,
+                15.0
+            ],
+            [
+                99672,
+                10.0
+            ],
+            [
+                130000,
+                5.0
+            ]
+        ],
+        "status": "Strona pobrana; odczytano 4 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-15T13:47:56+01:00",
+        "last_check_fields_found": [
+            "price",
+            "top_prize",
+            "general_odds",
+            "top_odds"
+        ],
+        "last_check_fields_missing": [
+            "series"
+        ],
+        "last_changed_fields": [],
+        "last_page_sha256": "b3f88feea918b92344b310d2daae2467db2b347308213ddc04adc056b5033732",
+        "last_successful_check": "2026-12-15T13:47:56+01:00",
+        "ev_status": "Brak świeżo potwierdzonej ceny, serii lub głównej nagrody",
+        "history_initialized": true
+    },
+    {
+        "name": "Premium 7",
+        "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/premium-7-2026/premium-7-2026.html",
+        "price": 10.0,
+        "top_prize": 500000,
+        "general_odds": 3.34,
+        "top_odds": 1500000,
+        "series": 3000000,
+        "net_profit_chance": null,
+        "ev_net": null,
+        "ev_gross": null,
+        "prizes": [
+            [
+                2,
+                500000.0
+            ],
+            [
+                4,
+                25000.0
+            ],
+            [
+                40,
+                1000.0
+            ],
+            [
+                5480,
+                200.0
+            ],
+            [
+                22500,
+                100.0
+            ],
+            [
+                48100,
+                50.0
+            ],
+            [
+                290100,
+                20.0
+            ],
+            [
+                530700,
+                10.0
+            ]
+        ],
+        "status": "Strona pobrana; odczytano 4 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-15T13:47:56+01:00",
+        "last_check_fields_found": [
+            "price",
+            "top_prize",
+            "general_odds",
+            "top_odds"
+        ],
+        "last_check_fields_missing": [
+            "series"
+        ],
+        "last_changed_fields": [],
+        "last_page_sha256": "cda3c7b8007330bad114433fc7a9c4c045cc84db3e5cffb12b88624aa43f967a",
+        "last_successful_check": "2026-12-15T13:47:56+01:00",
+        "ev_status": "Tabela nagród niezweryfikowana: Nie znaleziono tabeli z wierszami liczba x kwota €."
+    },
+    {
+        "name": "Pink Saphir",
+        "source_url": "https://www.westlotto.de/rubbel-lose/online-rubbel-lose/pink-saphir-2026/pink-saphir-2026.html",
+        "price": 10.0,
+        "top_prize": 250000,
+        "general_odds": 3.54,
+        "top_odds": 600000,
+        "series": 1200000,
+        "net_profit_chance": null,
+        "ev_net": null,
+        "ev_gross": null,
+        "prizes": [
+            [
+                2,
+                250000.0
+            ],
+            [
+                10,
+                2000.0
+            ],
+            [
+                120,
+                500.0
+            ],
+            [
+                1200,
+                250.0
+            ],
+            [
+                10000,
+                100.0
+            ],
+            [
+                28000,
+                40.0
+            ],
+            [
+                120000,
+                20.0
+            ],
+            [
+                180000,
+                10.0
+            ]
+        ],
+        "status": "Strona pobrana; odczytano 4 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-15T13:47:57+01:00",
+        "last_check_fields_found": [
+            "price",
+            "top_prize",
+            "general_odds",
+            "top_odds"
+        ],
+        "last_check_fields_missing": [
+            "series"
+        ],
+        "last_changed_fields": [],
+        "last_page_sha256": "acfc1185db8a026d70826711747854b007fee1978343394b7656305af9e7f32c",
+        "last_successful_check": "2026-12-15T13:47:57+01:00",
+        "ev_status": "Brak świeżo potwierdzonej ceny, serii lub głównej nagrody",
+        "history_initialized": true
+    }
 ]
