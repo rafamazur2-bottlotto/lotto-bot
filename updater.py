@@ -182,7 +182,24 @@ def calculate_ev(prizes, series, price):
     payout = sum(int(count) * float(prize) for count, prize in prizes)
     gross = payout / int(series)
     return round(gross, 6), round(gross - float(price), 6)
+def calculate_net_profit_odds(prizes, series, price):
+    """
+    Oblicza szansę na zysk netto dla pełnej pierwotnej serii.
+    Zwraca mianownik 1:N, zgodny z formatem general_odds.
+    """
+    if not prizes or not series or price is None or int(series) <= 0:
+        return None
 
+    winning_tickets = sum(
+        int(count)
+        for count, prize in prizes
+        if float(prize) > float(price)
+    )
+
+    if winning_tickets <= 0:
+        return None
+
+    return round(int(series) / winning_tickets, 6)
 
 def update_game(game):
     checked = now_berlin()
@@ -225,6 +242,17 @@ def update_game(game):
         if prizes is not None:
             prizes_changed = game.get("prizes") != prizes
             game["prizes"] = prizes
+            net_odds = calculate_net_profit_odds(
+                prizes,
+                game.get("series"),
+                game.get("price")
+            )
+
+            old_net_odds = game.get("net_profit_chance")
+            game["net_profit_chance"] = net_odds
+
+            if old_net_odds != net_odds:
+                changed.append("net_profit_chance")
             game["prize_table_last_verified"] = checked
             game["prize_table_sha256"] = hashlib.sha256(
                 json.dumps(prizes, sort_keys=True).encode()
