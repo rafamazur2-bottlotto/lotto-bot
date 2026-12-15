@@ -35,8 +35,8 @@
                 1.0
             ]
         ],
-        "status": "Odczytano dane; zmieniono: net_profit_chance",
-        "last_checked": "2026-12-15T11:28:03+01:00",
+        "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-15T11:51:08+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -45,15 +45,13 @@
             "top_odds"
         ],
         "last_check_fields_missing": [],
-        "last_changed_fields": [
-            "net_profit_chance"
-        ],
-        "last_page_sha256": "91f922f5ff050bd345e13b8f3b506145dee07688bf3d6b815e00601308e2d424",
-        "last_successful_check": "2026-12-15T11:28:03+01:00",
-        "prize_table_last_verified": "2026-12-15T11:28:03+01:00",
+        "last_changed_fields": [],
+        "last_page_sha256": "c24846f60aa40ed37d396842bd364d84e7670cfdb03feb96d59fa6f77a25c956",
+        "last_successful_check": "2026-12-15T11:51:08+01:00",
+        "prize_table_last_verified": "2026-12-15T11:51:08+01:00",
         "prize_table_sha256": "7d428b6c7f116a8295a132d8c8315cd0bdd33c6b4bb5f74adc9d4a574518a172",
         "ev_gross": 0.48,
-        "ev_calculated_at": "2026-12-15T11:28:03+01:00",
+        "ev_calculated_at": "2026-12-15T11:51:08+01:00",
         "ev_status": "EV przeliczone z aktualnie potwierdzonych danych",
         "history_initialized": true
     },
@@ -97,8 +95,8 @@
                 1.0
             ]
         ],
-        "status": "Odczytano dane; zmieniono: net_profit_chance",
-        "last_checked": "2026-12-15T11:28:04+01:00",
+        "status": "Strona pobrana; odczytano 5 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-15T11:51:10+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -107,15 +105,13 @@
             "top_odds"
         ],
         "last_check_fields_missing": [],
-        "last_changed_fields": [
-            "net_profit_chance"
-        ],
-        "last_page_sha256": "0959bd1d0faeeb1cb5c4318336dd0462b74e0ec84bff908513b2b2a97b0b5e0d",
-        "last_successful_check": "2026-12-15T11:28:04+01:00",
-        "prize_table_last_verified": "2026-12-15T11:28:04+01:00",
+        "last_changed_fields": [],
+        "last_page_sha256": "68b94087a758f02e2fa64934c203315aeb67ad1fe7430960d066fc6a0ff98ace",
+        "last_successful_check": "2026-12-15T11:51:10+01:00",
+        "prize_table_last_verified": "2026-12-15T11:51:10+01:00",
         "prize_table_sha256": "c750b742a32eebdf32814d5e874ca87320feb2bfe06ac4a3cb3bef53c4823cb6",
         "ev_gross": 0.48,
-        "ev_calculated_at": "2026-12-15T11:28:04+01:00",
+        "ev_calculated_at": "2026-12-15T11:51:10+01:00",
         "ev_status": "EV przeliczone z aktualnie potwierdzonych danych",
         "history_initialized": true
     },
@@ -151,8 +147,8 @@
                 10.0
             ]
         ],
-        "status": "Odczytano dane; zmieniono: net_profit_chance, ev_net",
-        "last_checked": "2026-12-15T11:28:05+01:00",
+        "status": "Strona pobrana; odczytano 4 z 5 parametrów; brak zmian",
+        "last_checked": "2026-12-15T11:51:11+01:00",
         "last_check_fields_found": [
             "price",
             "top_prize",
@@ -162,13 +158,10 @@
         "last_check_fields_missing": [
             "series"
         ],
-        "last_changed_fields": [
-            "net_profit_chance",
-            "ev_net"
-        ],
+        "last_changed_fields": [],
         "ev_status": "Brak świeżo potwierdzonej ceny, serii lub głównej nagrody",
-        "last_page_sha256": "12d5bbdf98383564fe766620544a2a978d9ef72dc68536a350ed671a8831305d",
-        "last_successful_check": "2026-12-15T11:28:05+01:00",
+        "last_page_sha256": "db5c4998222118fe48a46951dd595be0fad13ea0e6db3c5b7a26408c797a69ce",
+        "last_successful_check": "2026-12-15T11:51:11+01:00",
         "prize_table_last_verified": "2026-12-15T11:10:38+01:00",
         "prize_table_sha256": "9ada7b2d5769f8a320c0fb8c65d3fc4d44e6762e4061e9c9dddc73b00e8337c0",
         "ev_gross": null,
