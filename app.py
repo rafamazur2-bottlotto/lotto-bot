@@ -473,7 +473,7 @@ if history:
                     "EV netto (€)": float(value)
                 })
 
-            if chart_rows:
+    if chart_rows:
             chart_df = pd.DataFrame(chart_rows)
             chart_df = chart_df.sort_values("Data")
 
@@ -485,7 +485,7 @@ if history:
             )
 
             st.line_chart(chart_pivot)
-        else:
-            st.info("Brak danych do narysowania wykresu EV netto.")
     else:
+            st.info("Brak danych do narysowania wykresu EV netto.")
+else:
         st.info("Historia pojawi się po pierwszej udanej weryfikacji tabeli nagród.")
